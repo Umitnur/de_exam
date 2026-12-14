@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Деректер инженериясы — Емтиханға дайындық платформасы (30 сұрақ)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .flashcard-inner {
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+    pre::-webkit-scrollbar { height: 6px; }
+    pre::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="database" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold truncate">Деректер инженериясы</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Сессия емтиханына дайындық • 30 сұрақ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+          <span class="text-slate-500 dark:text-slate-400">Дайындық:</span>
+          <span id="headerProgressText" class="font-bold text-indigo-600 dark:text-indigo-400">0 / 30</span>
+        </div>
+        <button id="resetProgressBtn" type="button" title="Прогресті нөлдеу" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button id="themeToggleBtn" type="button" title="Тақырыпты ауыстыру" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Tabs & Progress Bar -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-2.5">
+      <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-2.5">
+        <div id="globalProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <nav class="flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-mode="study" class="mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors bg-indigo-600 text-white">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Конспект (30)</span>
+        </button>
+        <button type="button" data-mode="flashcards" class="mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>Флеш-карталар</span>
+        </button>
+        <button type="button" data-mode="exam" class="mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>Емтихан билеті</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <!-- STUDY MODE -->
+    <section id="studyView" class="space-y-5">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Жалпы прогресс</div>
+          <div id="statTotal" class="text-xl font-bold mt-1 text-indigo-600 dark:text-indigo-400">0%</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">1-блок: Теория (1–10)</div>
+          <div id="statBlock1" class="text-xl font-bold mt-1">0 / 10</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">2-блок: Практика (11–20)</div>
+          <div id="statBlock2" class="text-xl font-bold mt-1">0 / 10</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">3-блок: Архитектура (21–30)</div>
+          <div id="statBlock3" class="text-xl font-bold mt-1">0 / 10</div>
+        </div>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Сұрақ нөмірі немесе кілт сөз (мысалы: SQL, ETL, Airflow, 5V)..." class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="statusFilter" class="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Барлық күйі</option>
+            <option value="unmarked">Әлі оқылмаған</option>
+            <option value="review">Қайталау керек</option>
+            <option value="mastered">Дайын (Меңгерілді)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-block="all" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Барлығы (30)</button>
+            <button type="button" data-block="1" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">1-блок: Теория (1–10)</button>
+            <button type="button" data-block="2" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">2-блок: SQL & Python (11–20)</button>
+            <button type="button" data-block="3" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">3-блок: Архитектура (21–30)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="expandAllBtn" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Бәрін ашу</button>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <button id="collapseAllBtn" type="button" class="text-xs font-medium text-slate-500 hover:underline">Бәрін жабу</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions List -->
+      <div id="questionsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- FLASHCARDS MODE -->
+    <section id="flashcardsView" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-semibold">Сұрыптау:</span>
+          <select id="fcFilter" class="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="all">Барлық 30 сұрақ</option>
+            <option value="review">Тек «Қайталау керек»</option>
+            <option value="unmastered">Дайын еместері</option>
+            <option value="1">1-блок: Теория (1–10)</option>
+            <option value="2">2-блок: Практика (11–20)</option>
+            <option value="3">3-блок: Архитектура (21–30)</option>
+          </select>
+          <button id="fcShuffleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Араластыру
+          </button>
+        </div>
+        <div id="fcCounter" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">1 / 30</div>
+      </div>
+
+      <div id="fcCardWrapper" class="relative w-full min-h-[380px] sm:min-h-[420px] cursor-pointer perspective-1000">
+        <div class="flashcard-inner relative w-full min-h-[380px] sm:min-h-[420px]">
+          <!-- Front -->
+          <div class="flashcard-face absolute inset-0 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span id="fcBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Сұрақ #1</span>
+              <span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Жауапты көру үшін басыңыз</span>
+            </div>
+            <div class="my-auto py-6 text-center">
+              <h2 id="fcQuestion" class="text-lg sm:text-2xl font-bold leading-snug"></h2>
+            </div>
+            <div class="text-center text-xs text-slate-400">Бос орын (Space) — аудару • ← / → — ауыстыру</div>
+          </div>
+          <!-- Back -->
+          <div class="flashcard-face flashcard-back absolute inset-0 bg-indigo-50/40 dark:bg-slate-900 border-2 border-indigo-500/40 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Емтихан жауабы</span>
+              <span id="fcStatusLabel" class="text-xs font-medium text-slate-500"></span>
+            </div>
+            <div id="fcAnswer" class="text-sm sm:text-base leading-relaxed space-y-2 my-auto overflow-y-auto max-h-[280px] pr-1"></div>
+            <div class="text-center text-xs text-slate-400 mt-3">Қайта бассаңыз, сұраққа оралады</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="fcPrevBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold flex items-center gap-2">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Алдыңғы
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="fcReviewBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-sm font-semibold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Қайталау керек
+          </button>
+          <button id="fcMasterBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-semibold flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Білемін
+          </button>
+        </div>
+        <button id="fcNextBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold flex items-center gap-2">
+          Келесі <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- EXAM SIMULATOR MODE -->
+    <section id="examView" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold">Емтихан билеті симуляторы</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Әр блоктан кездейсоқ сұрақтар түседі. Алдымен ойша немесе жазбаша жауап беріп, кейін эталон жауаппен салыстырыңыз.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="examCountSelect" class="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+            <option value="3">3 сұрақ (1 билет)</option>
+            <option value="6">6 сұрақ (2 билет)</option>
+            <option value="10">10 сұрақ (Толық тест)</option>
+          </select>
+          <button id="generateTicketBtn" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Жаңа билет
+          </button>
+        </div>
+      </div>
+
+      <div id="examTimerBar" class="flex items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2 text-sm font-semibold text-indigo-800 dark:text-indigo-300">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          <span>Уақыт: <span id="examTimerDisplay" class="font-mono">00:00</span></span>
+        </div>
+        <div id="examScoreBadge" class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Бағаланған: 0 / 3</div>
+      </div>
+
+      <div id="examQuestionsContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-lg"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold">Прогресті нөлдеу керек пе?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400">Барлық белгіленген «Дайын» және «Қайталау керек» күйлері өшіріледі.</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Бас тарту</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold">Иә, нөлдеу</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректер инженерінің, деректер талдаушысының және деректер ғалымының міндеттерін салыстырып түсіндіріңіз.",
+        takeaway: "DE — инфрақұрылым мен конвейер салады; DA — өткен деректен бизнес-есеп шығарады; DS — ML модельдерімен болашақты болжайды.",
+        answerHtml: `
+          <p class="mb-3">Бұл үш маман деректермен жұмыс істеудің әртүрлі кезеңдеріне жауап береді:</p>
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs sm:text-sm border-collapse border border-slate-200 dark:border-slate-700">
+              <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Критерий</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Деректер инженері (DE)</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Деректер талдаушысы (DA)</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Деректер ғалымы (DS)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Негізгі мақсаты</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Деректерді жинау, тазарту, сақтау және тасымалдау конвейерлерін (ETL/ELT) құру.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Дайын деректерді талдап, бизнес сұрақтарға жауап беру, дашборд жасау.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Болжау модельдерін (ML/AI) құру, заңдылықтарды ашу.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Уақыт фокусы</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Нақты уақыт / Тұрақты ағын</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Өткен шақ («Не болды?»)</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Келер шақ («Не болады?»)</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Құралдары</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">SQL, Python, Spark, Airflow, Kafka, DWH</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">SQL, Excel, Power BI, Tableau, Python</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Python (Scikit-learn, PyTorch), R, Статистика</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400"><strong>Мысал:</strong> Интернет-дүкенде DE тапсырыстарды базадан қоймаға жеткізеді; DA айлық сатылым графигін сызады; DS клиентке ұсынылатын тауарды болжайтын модель жасайды.</p>
+        `
+      },
+      {
+        id: 2,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректердің өмірлік циклінің кезеңдерін атап, әрқайсысына қысқаша сипаттама беріңіз.",
+        takeaway: "Жинау → Сақтау → Өңдеу/Тазарту → Талдау → Визуализация/Қолдану → Мұрағаттау/Жою.",
+        answerHtml: `
+          <ol class="list-decimal pl-5 space-y-1.5 text-sm">
+            <li><strong>Жинау (Generation / Ingestion):</strong> Әртүрлі көздерден (қосымшалар, сенсорлар, API, CRM) шикі деректерді алу.</li>
+            <li><strong>Сақтау (Storage):</strong> Деректерді сенімді жүйелерге (Дерекқор, Data Lake, Data Warehouse) орналастыру және қорғау.</li>
+            <li><strong>Өңдеу және тазарту (Processing & Transformation):</strong> Қателерді, бос мәндерді, дубликаттарды жою, форматқа келтіру (ETL/ELT).</li>
+            <li><strong>Талдау (Analysis):</strong> Статистика, SQL сұраулар, BI есептер немесе ML модельдері арқылы пайдалы ақпарат алу.</li>
+            <li><strong>Қолдану және визуализация (Sharing / Activation):</strong> Дашбордтар, есептер арқылы басшылыққа жеткізу, шешім қабылдау.</li>
+            <li><strong>Мұрағаттау немесе жою (Archiving / Deletion):</strong> Ескірген деректерді арзан «суық» сақтауға көшіру немесе заң талабы (GDPR) бойынша жою.</li>
+          </ol>
+        `
+      },
+      {
+        id: 3,
+        block: 1,
+        blockName: "Теория",
+        question: "Құрылымдалған, жартылай құрылымдалған және құрылымдалмаған деректердің айырмашылығы көрсетіңіз. Әрқайсысына мысал келтіріңіз.",
+        takeaway: "Құрылымдалған = қатаң кесте (SQL); Жартылай = тег/кілт-мән (JSON/XML); Құрылымдалмаған = еркін медиа/мәтін.",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+              <strong class="text-indigo-600 dark:text-indigo-400">1. Құрылымдалған (Structured):</strong> Қатаң схемасы бар, жолдар мен бағандардан (кестеден) тұрады. Іздеу мен талдауға өте оңай.
+              <br><span class="text-xs text-slate-500 dark:text-slate-400">Мысал: PostgreSQL кестесі, Excel кестесі, банк транзакциялары.</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+              <strong class="text-indigo-600 dark:text-indigo-400">2. Жартылай құрылымдалған (Semi-structured):</strong> Қатаң кесте емес, бірақ ішінде иерархияны білдіретін тегтер немесе кілт-мән жұптары бар.
+              <br><span class="text-xs text-slate-500 dark:text-slate-400">Мысал: JSON, XML, YAML, сервер логтары, email тақырыптары.</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+              <strong class="text-indigo-600 dark:text-indigo-400">3. Құрылымдалмаған (Unstructured):</strong> Алдын ала анықталған моделі жоқ, тікелей SQL-мен өңделмейтін еркін форматтар.
+              <br><span class="text-xs text-slate-500 dark:text-slate-400">Мысал: Фотосурет, видео, аудиожазба, PDF құжат, чат хабарламалары.</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        block: 1,
+        blockName: "Теория",
+        question: "Үлкен деректердің «5V» сипаттамасын түсіндіріңіз.",
+        takeaway: "Volume (Көлем), Velocity (Жылдамдық), Variety (Әртүрлілік), Veracity (Шынайылық), Value (Құндылық).",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>1. Volume (Көлем):</strong> Деректердің орасан зор мөлшері (терабайт, петабайт, эксабайт). Мысалы: әлеуметтік желідегі миллиардтаған посттар.</li>
+            <li><strong>2. Velocity (Жылдамдық):</strong> Деректердің жасалу және өңделу жылдамдығы (нақты уақыт ағыны). Мысалы: биржа бағамдары, GPS тректер.</li>
+            <li><strong>3. Variety (Әртүрлілік):</strong> Деректер форматының сан алуандығы — кесте, JSON, мәтін, видео, аудио.</li>
+            <li><strong>4. Veracity (Шынайылық / Сенімділік):</strong> Деректің сапасы мен дәлдігі, «шудан» және жалған мәндерден тазалығы.</li>
+            <li><strong>5. Value (Құндылық):</strong> Жиналған деректің бизнеске нақты пайда (табыс, үнем, тиімді шешім) әкелуі.</li>
+          </ul>
+        `
+      },
+      {
+        id: 5,
+        block: 1,
+        blockName: "Теория",
+        question: "OLTP және OLAP жүйелерінің мақсаты, жүктеме түрі және деректерді сақтау тәсілі бойынша айырмашылықтарын талдаңыз.",
+        takeaway: "OLTP — күнделікті операциялар (жылдам жазу/өзгерту, 3НФ, жолдық); OLAP — аналитика (үлкен оқу, жұлдыз схемасы, бағандық).",
+        answerHtml: `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse border border-slate-200 dark:border-slate-700">
+              <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Сипаттама</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">OLTP (Online Transaction Processing)</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">OLAP (Online Analytical Processing)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Мақсаты</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Күнделікті бизнес-операцияларды жүргізу (тапсырыс, төлем).</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Тарихи деректерді талдау, есеп беру, шешім қабылдау.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Жүктеме түрі</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Көптеген қысқа <code>INSERT/UPDATE/DELETE</code>, миллисекундтық жауап.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Күрделі агрегатталған <code>SELECT</code> (миллиондаған жолды оқу).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Сақтау тәсілі</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Жолдық сақтау (Row-oriented), қатаң нормаланған (3НФ). Мыс: PostgreSQL.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Бағандық сақтау (Columnar), денормаланған («Жұлдыз»). Мыс: ClickHouse, BigQuery.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      {
+        id: 6,
+        block: 1,
+        blockName: "Теория",
+        question: "ETL және ELT процестерінің кезеңдерін талдаңыз. Олардың айырмашылығы неде және ELT неге бұлтты қоймаларда кеңінен қолданылатынын түсіндіріңіз.",
+        takeaway: "ETL: Түрлендіру қоймаға дейін бөлек серверде өтеді. ELT: Шикі дерек бірден қоймаға түсіп, сонда SQL-мен түрленеді (бұлтта арзан әрі жылдам).",
+        answerHtml: `
+          <div class="space-y-3 text-sm">
+            <p><strong>Кезеңдері:</strong> E (Extract — алу), T (Transform — тазарту/түрлендіру), L (Load — жүктеу).</p>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>ETL (Extract → Transform → Load):</strong> Деректер алдымен аралық серверде өңделіп, тазартылып, содан кейін ғана Data Warehouse-қа жүктеледі.</li>
+              <li><strong>ELT (Extract → Load → Transform):</strong> Шикі деректер бірден қоймаға (немесе Data Lake-ке) жүктеледі, ал түрлендіру қойманың өз ішінде (көбіне SQL / dbt арқылы) орындалады.</li>
+            </ul>
+            <div class="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-900">
+              <strong>Неге ELT бұлтты қоймаларда (BigQuery, Snowflake, Redshift) кең таралған?</strong>
+              <p class="mt-1">Бұлтты қоймаларда сақтау өте арзан және есептеу қуаты (MPP архитектурасы) жоғары. Бөлек ETL серверін ұстаудың қажеті жоқ, шикі дерек сақталып қалады (қажет кезде қайта өңдеуге болады) және жүктеу жылдамдығы жоғары.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 7,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректер қоймасы (Data Warehouse) мен деректер көлі (Data Lake) айырмашылығын мысалдармен түсіндіріңіз.",
+        takeaway: "DWH — тазартылған, схемасы бар (Schema-on-Write) BI үшін; Data Lake — шикі, кез келген формат (Schema-on-Read) ML мен үлкен көлем үшін.",
+        answerHtml: `
+          <div class="overflow-x-auto mb-3">
+            <table class="w-full text-xs sm:text-sm border-collapse border border-slate-200 dark:border-slate-700">
+              <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Параметр</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Data Warehouse (DWH)</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Data Lake</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Дерек түрі</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Тек құрылымдалған, тазартылған.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Кез келген (шикі кесте, JSON, видео, логтар).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Схема</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Schema-on-Write (жазар алдында схема беріледі).</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Schema-on-Read (оқыған кезде анықталады).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Қолданушылар</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Бизнес-талдаушылар, менеджерлер (BI).</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Data Scientists, Data Engineers (ML, зерттеу).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Технология мысалы</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Snowflake, BigQuery, ClickHouse.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Amazon S3, Hadoop HDFS, Azure Data Lake.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400"><strong>Мысал:</strong> Дүкеннің айлық табыс есебі — DWH; клиенттердің сайттағы әр басқан кликтері мен өнім фотолары — Data Lake.</p>
+        `
+      },
+      {
+        id: 8,
+        block: 1,
+        blockName: "Теория",
+        question: "Пакеттік (batch) және ағындық (streaming) өңдеу: айырмашылығы және қолданылу жағдайларын көрсетіңіз.",
+        takeaway: "Batch — жиналған деректі кесте бойынша (сағат/түн) өңдеу; Streaming — оқиға болған сәтте кідіріссіз (миллисекунд/секунд) өңдеу.",
+        answerHtml: `
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">Пакеттік (Batch) өңдеу</h4>
+              <p class="mb-2">Белгілі бір уақыт аралығында жиналған үлкен көлемді деректерді топтап өңдеу.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Құралдар:</strong> Apache Airflow, Spark Batch, cron.<br><strong>Қолданылуы:</strong> Түнгі сатылым есебі, айлық жалақы есептеу, салық есептері.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-emerald-600 dark:text-emerald-400 mb-1.5">Ағындық (Streaming) өңдеу</h4>
+              <p class="mb-2">Дерек пайда болған сәтте үздіксіз, минималды кідіріспен (real-time) өңдеу.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Құралдар:</strong> Apache Kafka, Apache Flink, Spark Streaming.<br><strong>Қолданылуы:</strong> Банктегі алаяқтықты (fraud) бұғаттау, такси жүргізушісінің орнын көрсету.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 9,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректер сапасының негізгі өлшемдерін талдаңыз: толықтық, дәлдік, үйлесімділік, уақтылық, бірегейлік.",
+        takeaway: "Толықтық (NULL жоқ), Дәлдік (шындыққа сай), Үйлесімділік (жүйелерде бірдей), Уақтылық (дер кезінде), Бірегейлік (дубликат жоқ).",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>1. Толықтық (Completeness):</strong> Міндетті өрістердің бос (<code>NULL</code>) болмауы. Мысалы: клиенттің телефон нөмірі мен аты толтырылған.</li>
+            <li><strong>2. Дәлдік (Accuracy):</strong> Деректің нақты өмірдегі шындыққа сәйкестігі. Мысалы: тауар бағасы теріс сан немесе жасы 250 болмауы керек.</li>
+            <li><strong>3. Үйлесімділік (Consistency):</strong> Бір объектінің дерегі әртүрлі кестеде/жүйеде қайшы келмеуі. Мысалы: CRM-дегі және қоймадағы клиенттің статусы бірдей.</li>
+            <li><strong>4. Уақтылық (Timeliness):</strong> Деректің шешім қабылдауға қажетті сәтте қолжетімді болуы (кешікпеуі).</li>
+            <li><strong>5. Бірегейлік (Uniqueness):</strong> Қайталанатын (дубликат) жазбалардың болмауы. Мысалы: бір ЖСН екі рет тіркелмеуі.</li>
+          </ul>
+        `
+      },
+      {
+        id: 10,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректердің өмірлік циклінің кезеңдерін түсіндіріңіз: жинау, сақтау, өңдеу, талдау, мұрағаттау.",
+        takeaway: "2-сұрақпен үндес: Жинау (Ingestion) → Сақтау (Storage) → Өңдеу (Processing) → Талдау (Analytics) → Мұрағаттау (Cold Storage/Retention).",
+        answerHtml: `
+          <div class="space-y-2 text-sm">
+            <p><strong>1. Жинау:</strong> API, веб-трекерлер, IoT датчиктер және OLTP базалардан деректерді тарту (мысалы, Kafka, Airbyte).</p>
+            <p><strong>2. Сақтау:</strong> Деректің түріне қарай S3 (шикі), PostgreSQL (транзакция) немесе BigQuery (аналитика) жүйелерінде сақтау, резервтік көшірме жасау.</p>
+            <p><strong>3. Өңдеу:</strong> Деректерді тазарту, форматтау (күн, валюта), біріктіру және агрегаттау (Spark, dbt, pandas).</p>
+            <p><strong>4. Талдау:</strong> SQL сұраулар, визуализация (Power BI, Metabase) және машиналық оқыту арқылы бизнес-шешімдерге негіз жасау.</p>
+            <p><strong>5. Мұрағаттау:</strong> Сирек қолданылатын 3–5 жылдық ескі деректерді негізгі базадан арзан суық қоймаға (мысалы, AWS S3 Glacier) көшіріп, сақтау мерзімі біткенде жою.</p>
+          </div>
+        `
+      },
+      {
+        id: 11,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "orders(order_id, customer_id, order_date, amount) кестесі бойынша әр клиенттің жалпы сатып алу сомасын есептеп, нәтижені кему ретімен сұрыптайтын SQL сұрауын жазыңыз.",
+        takeaway: "GROUP BY customer_id, SUM(amount), ORDER BY total_amount DESC қолданамыз.",
+        answerHtml: `
+          <p class="text-sm mb-2">Әр клиент бойынша топтау үшін <code>GROUP BY</code>, соманы табу үшін <code>SUM()</code>, кему ретімен сұрыптау үшін <code>ORDER BY ... DESC</code> қолданамыз:</p>
+          <div class="relative group">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>SELECT
+    customer_id,
+    SUM(amount) AS total_spent
+FROM orders
+GROUP BY customer_id
+ORDER BY total_spent DESC;</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 12,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "customers және orders кестелері бойынша бірде-бір тапсырыс бермеген клиенттерді LEFT JOIN арқылы табатын SQL сұрауын жазыңыз.",
+        takeaway: "LEFT JOIN жасап, WHERE o.order_id IS NULL шартын қоямыз.",
+        answerHtml: `
+          <p class="text-sm mb-2"><code>LEFT JOIN</code> сол жақ кестедегі (<code>customers</code>) барлық клиенттерді қалдырады. Тапсырысы жоқ клиенттерде <code>orders</code> бағандары <code>NULL</code> болады:</p>
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>SELECT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+LEFT JOIN orders o
+    ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 13,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "Бір жолда студент, курс және оқытушы деректері қатар жазылған кестені 3НФ-ке келтіріңіз. Алынған кестелер мен олардың кілттерін көрсетіңіз.",
+        takeaway: "4 кесте шығады: Students, Instructors, Courses (instructor_id FK), Enrollments (student_id + course_id PK/FK).",
+        answerHtml: `
+          <p class="text-sm mb-2">Бастапқы кестеде қайталану мен транзитивті тәуелділік бар (курс → оқытушы). 3-ші нормалды формаға (3НФ) келтіру үшін бөлек мәндерді жеке кестелерге бөлеміз:</p>
+          <ul class="space-y-2 text-sm">
+            <li><strong>1. Students:</strong> <code>student_id (PK)</code>, full_name, email, group_name</li>
+            <li><strong>2. Instructors:</strong> <code>instructor_id (PK)</code>, full_name, department</li>
+            <li><strong>3. Courses:</strong> <code>course_id (PK)</code>, course_title, credits, <code>instructor_id (FK → Instructors)</code></li>
+            <li><strong>4. Enrollments (байланыс кестесі):</strong> <code>enrollment_id (PK)</code> (немесе құрама PK: <code>student_id, course_id</code>), <code>student_id (FK → Students)</code>, <code>course_id (FK → Courses)</code>, grade, enrolled_at</li>
+          </ul>
+        `
+      },
+      {
+        id: 14,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "Интернет-дүкен сатылымдары үшін «жұлдыз» схемасын құрыңыз: бір факт кестесі және төрт өлшем кестесі (уақыт, тауар, клиент, дүкен).",
+        takeaway: "Ортасында Fact_Sales (метрикалар + 4 FK), айналасында 4 өлшем: Dim_Date, Dim_Product, Dim_Customer, Dim_Store.",
+        answerHtml: `
+          <div class="mb-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+            <svg viewBox="0 0 640 250" class="w-full max-w-[600px] mx-auto h-auto text-xs">
+              <defs>
+                <marker id="arr14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+                </marker>
+              </defs>
+              <!-- Lines -->
+              <line x1="150" y1="55" x2="235" y2="105" stroke="#6366f1" stroke-width="2" marker-end="url(#arr14)" />
+              <line x1="490" y1="55" x2="405" y2="105" stroke="#6366f1" stroke-width="2" marker-end="url(#arr14)" />
+              <line x1="150" y1="195" x2="235" y2="145" stroke="#6366f1" stroke-width="2" marker-end="url(#arr14)" />
+              <line x1="490" y1="195" x2="405" y2="145" stroke="#6366f1" stroke-width="2" marker-end="url(#arr14)" />
+              <!-- Fact -->
+              <rect x="235" y="80" width="170" height="90" rx="10" fill="#4f46e5" />
+              <text x="320" y="105" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">Fact_Sales</text>
+              <text x="320" y="124" text-anchor="middle" fill="#e0e7ff" font-size="10">sale_id (PK), date_id (FK)</text>
+              <text x="320" y="138" text-anchor="middle" fill="#e0e7ff" font-size="10">product_id, customer_id, store_id</text>
+              <text x="320" y="155" text-anchor="middle" fill="#fde047" font-weight="bold" font-size="10">quantity, total_amount</text>
+              <!-- Dims -->
+              <rect x="20" y="15" width="145" height="65" rx="8" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="92" y="36" text-anchor="middle" fill="#0f172a" font-weight="bold">Dim_Date (Уақыт)</text>
+              <text x="92" y="52" text-anchor="middle" fill="#475569" font-size="10">date_id, day, month, year</text>
+              <rect x="475" y="15" width="145" height="65" rx="8" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="547" y="36" text-anchor="middle" fill="#0f172a" font-weight="bold">Dim_Product (Тауар)</text>
+              <text x="547" y="52" text-anchor="middle" fill="#475569" font-size="10">product_id, name, category</text>
+              <rect x="20" y="170" width="145" height="65" rx="8" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="92" y="191" text-anchor="middle" fill="#0f172a" font-weight="bold">Dim_Customer (Клиент)</text>
+              <text x="92" y="207" text-anchor="middle" fill="#475569" font-size="10">customer_id, name, city</text>
+              <rect x="475" y="170" width="145" height="65" rx="8" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="547" y="191" text-anchor="middle" fill="#0f172a" font-weight="bold">Dim_Store (Дүкен)</text>
+              <text x="547" y="207" text-anchor="middle" fill="#475569" font-size="10">store_id, store_name, region</text>
+            </svg>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Факт кестесінде сандық көрсеткіштер (саны, сомасы) және өлшем кестелеріне сілтеме (FK) сақталады.</p>
+        `
+      },
+      {
+        id: 15,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "pandas арқылы CSV файлын тазартатын код жазыңыз: бос мәндерді өңдеу, қайталанатын жолдарды жою, күн бағанын бір форматқа келтіру.",
+        takeaway: "dropna()/fillna(), drop_duplicates(), pd.to_datetime(..., errors='coerce').dt.strftime('%Y-%m-%d').",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>import pandas as pd
+
+df = pd.read_csv("sales.csv")
+
+# 1. Бос мәндерді өңдеу
+df = df.dropna(subset=["order_id", "amount"])
+df["city"] = df["city"].fillna("Белгісіз")
+
+# 2. Қайталанатын жолдарды жою
+df = df.drop_duplicates(subset=["order_id"], keep="first")
+
+# 3. Күн бағанын бір форматқа (YYYY-MM-DD) келтіру
+df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+df = df.dropna(subset=["order_date"])
+df["order_date"] = df["order_date"].dt.strftime("%Y-%m-%d")
+
+df.to_csv("sales_clean.csv", index=False)</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 16,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "Python-да ETL сценарийін жазыңыз: CSV файлын оқу, бағандарды түрлендіру және PostgreSQL кестесіне жүктеу.",
+        takeaway: "pandas (Extract + Transform) + SQLAlchemy create_engine + df.to_sql(..., if_exists='append').",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>import pandas as pd
+from sqlalchemy import create_engine
+
+# 1. EXTRACT: CSV оқу
+df = pd.read_csv("orders.csv")
+
+# 2. TRANSFORM: бағандарды түрлендіру
+df.columns = df.columns.str.lower().str.strip()
+df["amount"] = df["amount"].astype(float)
+df["order_date"] = pd.to_datetime(df["order_date"])
+df["amount_kzt"] = df["amount"] * 490  # жаңа есептелген баған
+
+# 3. LOAD: PostgreSQL-ге жүктеу
+engine = create_engine("postgresql+psycopg2://user:pass@localhost:5432/shop_db")
+df.to_sql("orders_dwh", con=engine, if_exists="append", index=False)
+print("Жүктеу сәтті аяқталды:", len(df), "жол")</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 17,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "Кірістірілген объектілері бар JSON файлын pandas.json_normalize арқылы кестелік түрге келтіріңіз.",
+        takeaway: "json.load() арқылы оқып, pd.json_normalize(data, sep='_') арқылы ішкі кілттерді жазық кестеге айналдырамыз.",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>import json
+import pandas as pd
+
+# Мысал JSON: {"order_id": 1, "customer": {"name": "Айдос", "city": "Алматы"}}
+with open("orders.json", "r", encoding="utf-8") as f:
+    data = json.load(f)
+
+# Кірістірілген объектілерді жазу (customer_name, customer_city болып шығады)
+df = pd.json_normalize(data, sep="_")
+
+# Егер ішінде тізім (массив) болса: record_path қолданылады
+# df = pd.json_normalize(data, record_path=["items"], meta=["order_id"])
+
+print(df.head())</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 18,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "Кестедегі деректер сапасын тексеретін SQL сұрауларын жазыңыз: бос мәндер, қайталанатын кілттер, рұқсат етілмеген мәндер (мысалы, теріс сома).",
+        takeaway: "1) WHERE col IS NULL; 2) GROUP BY id HAVING COUNT(*) > 1; 3) WHERE amount < 0.",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>-- 1. Бос мәндерді (NULL) тексеру
+SELECT COUNT(*) AS null_count
+FROM orders
+WHERE customer_id IS NULL OR amount IS NULL;
+
+-- 2. Қайталанатын кілттерді (дубликат) табу
+SELECT order_id, COUNT(*) AS cnt
+FROM orders
+GROUP BY order_id
+HAVING COUNT(*) > 1;
+
+-- 3. Рұқсат етілмеген мәндер (теріс сома немесе болашақ күн)
+SELECT *
+FROM orders
+WHERE amount < 0 OR order_date > CURRENT_DATE;</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 19,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "updated_at бағаны бойынша соңғы жүктеуден кейін қосылған немесе өзгерген жолдарды ғана алатын инкременттік жүктеу сұрауын жазыңыз.",
+        takeaway: "WHERE updated_at > (SELECT COALESCE(MAX(updated_at), '1970-01-01') FROM target_table) немесе арнайы watermark кестесі арқылы.",
+        answerHtml: `
+          <p class="text-sm mb-2">Инкременттік жүктеу (CDC / Watermark) бүкіл кестені қайта көшірмей, тек жаңарған жолдарды алады:</p>
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>-- Нысана (DWH) кестесіндегі соңғы уақыт белгісінен кейінгілерді алу
+SELECT
+    order_id,
+    customer_id,
+    amount,
+    updated_at
+FROM source_orders
+WHERE updated_at > (
+    SELECT COALESCE(MAX(updated_at), TIMESTAMP '1970-01-01 00:00:00')
+    FROM dwh_orders
+)
+ORDER BY updated_at ASC;</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 20,
+        block: 2,
+        blockName: "Практика (SQL/Python)",
+        question: "Сақтау көлемін есептеңіз: 1 млн пайдаланушы күніне 50 оқиға жасайды, бір оқиға 1 КБ. Бір жылға қажет орынды және қысу коэффициенті 5 болғандағы көлемді анықтаңыз.",
+        takeaway: "Шикі көлем ≈ 18.25 ТБ (немесе 16.6 ТиБ); 5 есе қысқанда ≈ 3.65 ТБ (3.32 ТиБ).",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 font-mono text-xs sm:text-sm space-y-1">
+              <div><strong>1. Күндік оқиға саны:</strong> 1 000 000 × 50 = 50 000 000 оқиға/күн</div>
+              <div><strong>2. Күндік көлем:</strong> 50 000 000 × 1 КБ = 50 000 000 КБ = 50 ГБ/күн</div>
+              <div><strong>3. Жылдық шикі көлем (365 күн):</strong> 50 ГБ × 365 = <strong>18 250 ГБ = 18.25 ТБ</strong></div>
+              <div class="text-slate-500 dark:text-slate-400">(Дәл 1024-пен есептегенде: 18 250 000 000 КБ / 1024³ ≈ 16.6 ТиБ)</div>
+              <div class="pt-1 text-indigo-600 dark:text-indigo-400 font-bold"><strong>4. Қысу коэффициенті 5 болғанда:</strong> 18.25 ТБ / 5 = <strong>3.65 ТБ</strong> (≈ 3.32 ТиБ)</div>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Емтиханда ондық жүйе (1 ТБ = 1000 ГБ → 18.25 ТБ және 3.65 ТБ) де, екілік жүйе (1024 → 16.6 ТиБ және 3.32 ТиБ) де дұрыс саналады, формуласын көрсету маңызды.</p>
+          </div>
+        `
+      },
+      {
+        id: 21,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Шағын интернет-дүкен үшін деректер платформасының архитектурасын жобалаңыз: деректер көздері, ETL, деректер қоймасы және есептер. Сызбасын салып, әр компоненттің рөлін түсіндіріңіз.",
+        takeaway: "Көздер (PostgreSQL, GA4, CRM) → ETL (Airbyte/Python+Airflow) → DWH (ClickHouse/BigQuery) → BI (Metabase/Power BI).",
+        answerHtml: `
+          <div class="mb-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+            <svg viewBox="0 0 660 110" class="w-full max-w-[640px] mx-auto h-auto text-xs">
+              <defs>
+                <marker id="arr21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+                </marker>
+              </defs>
+              <rect x="10" y="20" width="135" height="70" rx="8" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="77" y="45" text-anchor="middle" fill="#0f172a" font-weight="bold">Дерек көздері</text>
+              <text x="77" y="63" text-anchor="middle" fill="#475569" font-size="10">Сайт DB, CRM, Ads</text>
+              <line x1="145" y1="55" x2="175" y2="55" stroke="#6366f1" stroke-width="2" marker-end="url(#arr21)" />
+
+              <rect x="180" y="20" width="135" height="70" rx="8" fill="#e0e7ff" stroke="#6366f1" />
+              <text x="247" y="45" text-anchor="middle" fill="#312e81" font-weight="bold">ETL / Конвейер</text>
+              <text x="247" y="63" text-anchor="middle" fill="#4338ca" font-size="10">Python + Airflow / dbt</text>
+              <line x1="315" y1="55" x2="345" y2="55" stroke="#6366f1" stroke-width="2" marker-end="url(#arr21)" />
+
+              <rect x="350" y="20" width="135" height="70" rx="8" fill="#4f46e5" />
+              <text x="417" y="45" text-anchor="middle" fill="#ffffff" font-weight="bold">Дерек қоймасы</text>
+              <text x="417" y="63" text-anchor="middle" fill="#e0e7ff" font-size="10">ClickHouse / BigQuery</text>
+              <line x1="485" y1="55" x2="515" y2="55" stroke="#6366f1" stroke-width="2" marker-end="url(#arr21)" />
+
+              <rect x="520" y="20" width="130" height="70" rx="8" fill="#ecfdf5" stroke="#10b981" />
+              <text x="585" y="45" text-anchor="middle" fill="#065f46" font-weight="bold">BI Есептер</text>
+              <text x="585" y="63" text-anchor="middle" fill="#047857" font-size="10">Metabase / Power BI</text>
+            </svg>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-sm">
+            <li><strong>Дерек көздері:</strong> Тапсырыстар базасы (PostgreSQL), жарнама кабинеттері (Google/Meta Ads API), CRM.</li>
+            <li><strong>ETL:</strong> Түнде кесте бойынша деректерді жинап, тазартып, валюта мен күн форматтарын біріздендіреді.</li>
+            <li><strong>DWH:</strong> «Жұлдыз» схемасы бойынша тарихи сатылымдарды сақтайды.</li>
+            <li><strong>Есептер:</strong> Басшылыққа күнделікті түсім, орташа чек және ROI дашбордтарын көрсетеді.</li>
+          </ul>
+        `
+      },
+      {
+        id: 22,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Университеттің оқу үлгерімі, сабаққа қатысу және кітапхана деректерін біріктіретін деректер қоймасын жобалаңыз: көздер, жүктеу процесі және «жұлдыз» схемасы.",
+        takeaway: "3 көз (LMS/Platonus, СКУД/Журнал, Кітапхана) → Түнгі ETL → Fact_Academic_Activity + Dim_Student, Dim_Course, Dim_Date, Dim_Book.",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>Дерек көздері:</strong> 1) Оқу порталы / LMS (бағалар); 2) Турникет/СКУД және электронды журнал (қатысу); 3) Кітапхана жүйесі (кітап алу/тапсыру).</li>
+            <li><strong>Жүктеу процесі (ETL):</strong> Күн сайын сабақтан кейін Airflow арқылы үш жүйеден дерек алынады, студенттер ЖСН/ID бойынша сәйкестендіріледі (Data Matching), қателер тазартылып DWH-қа жүктеледі.</li>
+            <li><strong>«Жұлдыз» схемасы:</strong>
+              <br>• <em>Факт кестелері:</em> <code>Fact_Grades</code> (баға, балл), <code>Fact_Attendance</code> (қатысу сағаты), <code>Fact_Library</code> (кітап саны).
+              <br>• <em>Өлшем кестелері:</em> <code>Dim_Student</code> (ID, факультет, курс), <code>Dim_Subject</code> (пән, оқытушы), <code>Dim_Date</code> (семестр, оқу жылы), <code>Dim_Book</code>.
+            </li>
+          </ul>
+        `
+      },
+      {
+        id: 23,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Компания деректер қоймасын (Data Warehouse) немесе деректер көлін (Data Lake) таңдау алдында тұр. Деректер түрі, көлемі және пайдаланушылар тұрғысынан салыстырып, негізделген ұсыныс жасаңыз.",
+        takeaway: "Егер тек BI есептер мен кестелер болса — DWH; егер медиа/логтар мен ML болса — Data Lake; заманауи шешім — Lakehouse.",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <p><strong>1. Деректер түрі:</strong> Тек қаржы, сатылым сияқты құрылымдалған кестелер болса — <strong>DWH</strong>. Егер фото, видео, PDF, IoT логтар көп болса — <strong>Data Lake</strong>.</p>
+            <p><strong>2. Көлемі:</strong> Орташа көлем мен жылдам SQL аналитика үшін — <strong>DWH</strong>; петабайттық шикі деректерді арзан сақтау үшін — <strong>Data Lake</strong>.</p>
+            <p><strong>3. Пайдаланушылар:</strong> Негізгі тұтынушылар бизнес-талдаушылар (Power BI, SQL) болса — <strong>DWH</strong>; Data Scientist-тер ML модельдерін үйретсе — <strong>Data Lake</strong>.</p>
+            <div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
+              <strong>Ұсыныс:</strong> Егер компанияға қазір нақты қаржылық/басқарушылық есептер керек болса — <strong>DWH</strong> таңдау тиімді. Болашақта ML қосылатын болса — екеуін біріктіретін <strong>Data Lakehouse</strong> (мысалы, S3 + Delta Lake / Iceberg) архитектурасын ұсынамыз.
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 24,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Такси сервисіне сапарлар туралы ай сайынғы есеп және жүргізушілердің нақты уақыттағы орны қажет. Әр міндетке пакеттік немесе ағындық өңдеуді таңдап, жалпы архитектураны ұсыныңыз.",
+        takeaway: "Lambda/Kappa гибриді: Нақты уақыт орны → Streaming (Kafka + Flink + Redis); Айлық есеп → Batch (S3/DB → Airflow → DWH).",
+        answerHtml: `
+          <div class="mb-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+            <svg viewBox="0 0 640 140" class="w-full max-w-[620px] mx-auto h-auto text-xs">
+              <rect x="10" y="40" width="115" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="67" y="66" text-anchor="middle" fill="#0f172a" font-weight="bold">Жүргізуші App</text>
+              <text x="67" y="82" text-anchor="middle" fill="#475569" font-size="10">GPS + Сапар</text>
+
+              <!-- Stream path -->
+              <path d="M 125 55 L 185 35" stroke="#10b981" stroke-width="2" fill="none" />
+              <rect x="185" y="10" width="210" height="45" rx="8" fill="#ecfdf5" stroke="#10b981" />
+              <text x="290" y="29" text-anchor="middle" fill="#065f46" font-weight="bold">Streaming: Kafka → Flink</text>
+              <text x="290" y="44" text-anchor="middle" fill="#047857" font-size="10">Нақты уақыттағы координат</text>
+              <line x1="395" y1="32" x2="440" y2="32" stroke="#10b981" stroke-width="2" />
+              <rect x="440" y="10" width="180" height="45" rx="8" fill="#10b981" />
+              <text x="530" y="37" text-anchor="middle" fill="#ffffff" font-weight="bold">Redis Geo → Карта (UI)</text>
+
+              <!-- Batch path -->
+              <path d="M 125 85 L 185 105" stroke="#6366f1" stroke-width="2" fill="none" />
+              <rect x="185" y="85" width="210" height="45" rx="8" fill="#e0e7ff" stroke="#6366f1" />
+              <text x="290" y="104" text-anchor="middle" fill="#312e81" font-weight="bold">Batch: S3 → Airflow/Spark</text>
+              <text x="290" y="119" text-anchor="middle" fill="#4338ca" font-size="10">Күндік/айлық агрегация</text>
+              <line x1="395" y1="107" x2="440" y2="107" stroke="#6366f1" stroke-width="2" />
+              <rect x="440" y="85" width="180" height="45" rx="8" fill="#4f46e5" />
+              <text x="530" y="112" text-anchor="middle" fill="#ffffff" font-weight="bold">DWH → Айлық BI Есеп</text>
+            </svg>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-sm">
+            <li><strong>Жүргізушінің нақты уақыттағы орны → Streaming:</strong> Секундтық кідіріс маңызды. Kafka оқиғаларды қабылдап, Redis (Geo-индекс) арқылы клиент картасында лезде жаңартады.</li>
+            <li><strong>Сапарлар туралы айлық есеп → Batch:</strong> Аяқталған сапарлар OLTP базада / S3-те жиналып, түн сайын Spark/Airflow арқылы DWH-қа түсіп, айлық есеп құралады.</li>
+          </ul>
+        `
+      },
+      {
+        id: 25,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Банк филиалдарының деректері әртүрлі форматта келеді (CSV, Excel, дерекқор). Оларды бір қоймаға жинайтын ETL процесін жобалаңыз: тазарту, бір форматқа келтіру, сапаны тексеру.",
+        takeaway: "Landing Zone → Коннекторлар (pandas/openpyxl/SQL) → Схеманы біріздендіру (UTF-8, ISO күн, KZT) → Data Quality Gates → Core DWH.",
+        answerHtml: `
+          <ol class="list-decimal pl-5 space-y-1.5 text-sm">
+            <li><strong>Extract (Жинау):</strong> Филиалдардан файлдар ортақ SFTP/S3 папкасына түседі. Python коннекторлары CSV (<code>read_csv</code>), Excel (<code>read_excel</code>) және филиал ДҚ-нан (<code>SQLAlchemy</code>) деректерді оқиды.</li>
+            <li><strong>Staging (Тазарту және бір форматқа келтіру):</strong>
+              <br>• Кодировканы <code>UTF-8</code>-ге, күндерді <code>YYYY-MM-DD</code>-ге, сомаларды <code>DECIMAL(18,2)</code> типіне келтіру.
+              <br>• Баған атауларын ортақ стандартқа (Canonical Data Model) ауыстыру.
+            </li>
+            <li><strong>Сапаны тексеру (Quality Gate):</strong> Great Expectations / SQL арқылы ЖСН/шот нөмірінің NULL еместігін, дубликат жоқтығын, дебет-кредит теңдігін тексеру. Қате жолдар <em>Quarantine (карантин)</em> кестесіне жіберіледі.</li>
+            <li><strong>Load:</strong> Тексерілген деректер банктің орталық DWH-на жүктеледі.</li>
+          </ol>
+        `
+      },
+      {
+        id: 26,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Күнделікті сатылым деректерін жүктейтін конвейерді Apache Airflow негізінде жобалаңыз: кезеңдер, тәуелділіктер, қате кезіндегі әрекет және мониторинг.",
+        takeaway: "DAG (schedule='@daily'): check_source >> extract_to_s3 >> transform_dwh >> dq_check >> notify. Retries=3, SLA, Slack/Email alert.",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <p><strong>DAG құрылымы және тәуелділіктер (кесте: күн сайын 02:00-де):</strong></p>
+            <div class="p-2.5 rounded-lg bg-slate-900 text-emerald-400 font-mono text-xs overflow-x-auto">
+              check_source_sensor >> extract_sales >> load_to_staging >> transform_dwh >> dq_checks >> send_success_msg
+            </div>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>Кезеңдері:</strong> Деректің дайындығын тексеру (Sensor) → Алу → Staging-ке салу → Витрина құру (dbt/SQL) → Сапаны тексеру.</li>
+              <li><strong>Қате кезіндегі әрекет:</strong> <code>retries=3</code>, <code>retry_delay=timedelta(minutes=5)</code>, <code>on_failure_callback</code> арқылы Telegram/Slack/Email-ға дереу хабарлама жіберу. Идемпотенттік (қайта іске қосқанда дерек қосарланбауы керек).</li>
+              <li><strong>Мониторинг:</strong> Airflow UI (Gantt, Task Duration), SLA (белгіленген уақыттан кешіксе ескерту) және Grafana/Prometheus метрикалары.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 27,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Түнгі жүктеу конвейері істен шығып, есепте қате сандар шықты. Себебін анықтау, қатені түзету және оның қайталанбауы үшін қабылданатын шаралар жүйесін ұсыныңыз.",
+        takeaway: "1) Логтан себепті табу; 2) Зақымдалған кезеңді тазалап Backfill жасау; 3) Алдын алу: Идемпотенттік + DQ Gates + Алертинг.",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <p><strong>1. Себебін анықтау (Root Cause Analysis):</strong> Airflow/ETL логтарын тексеру, дерек көзінің схемасы өзгермеді ме, жартылай жүктелу (дубликат) болмады ма, соңғы сәтті жүктеу уақытын қарау.</p>
+            <p><strong>2. Қатені түзету (Recovery):</strong>
+              <br>• Қате есепті уақытша жасыру немесе бизнеске ескерту.
+              <br>• Сол күннің қате деректерін <code>DELETE</code> жасап (немесе соңғы сәтті Snapshot-қа қайтарып), конвейерді қайта іске қосу (<strong>Backfill</strong>).
+            </p>
+            <p><strong>3. Қайталанбау шаралары (Prevention):</strong>
+              <br>• <strong>Идемпотенттік:</strong> Деректі <code>DELETE + INSERT</code> немесе <code>MERGE (UPSERT)</code> арқылы жүктеу (екі рет қосылса да сан өзгермейді).
+              <br>• <strong>Data Quality Gates:</strong> Саны күрт ауытқыса немесе NULL шықса, есепті жаңартпай конвейерді тоқтату.
+              <br>• <strong>Автоматты алертинг:</strong> Сәтсіздік кезінде дереу кезекші инженерге хабар беру.
+            </p>
+          </div>
+        `
+      },
+      {
+        id: 28,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Ұйымда деректер сапасын басқару жүйесін ұсыныңыз: тексеру ережелері, конвейердегі тексеру нүктелері, жауапты тұлғалар.",
+        takeaway: "Ережелер (NULL, дубликат, диапазон) → 3 нүкте (Ingestion, Staging, DWH) → Data Owner (бизнес) + Data Steward + Data Engineer.",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>Тексеру ережелері:</strong> Схема сәйкестігі (Schema Validation), NULL болмауы, бірегейлік, бизнес-логика (сома > 0, пайыз 0..100), уақтылық (Freshness).</li>
+            <li><strong>Конвейердегі тексеру нүктелері (Checkpoints):</strong>
+              <br>1) <em>Ingestion кезінде:</em> Формат пен схеманы тексеру;
+              <br>2) <em>Staging → Core DWH:</em> Дубликаттар мен бизнес-ережелерді тексеру (Great Expectations / dbt tests);
+              <br>3) <em>DWH → BI алдында:</em> Күнделікті жиынтық сандардың алдыңғы күнмен сәйкестігін (Anomaly detection) тексеру.
+            </li>
+            <li><strong>Жауапты тұлғалар:</strong> <em>Data Owner</em> (бизнес-бөлім басшысы — ережелерді бекітеді), <em>Data Steward</em> (сапаны бақылайды), <em>Data Engineer</em> (автоматты тексерістерді кодпен іске асырады).</li>
+          </ul>
+        `
+      },
+      {
+        id: 29,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Дәріхана желісі күн сайын сатылым деректерін жібереді, ал басшылыққа апта сайынғы есеп қажет. Деректерді жинаудан есепке дейінгі конвейердің кезеңдерін сипаттап, бұл жағдайда пакеттік өңдеу неге жеткілікті екенін түсіндіріңіз.",
+        takeaway: "Дәріханалар (POS) → SFTP/API → Түнгі Batch ETL → DWH → Апталық BI есеп. Streaming қымбат әрі қажет емес, себебі есеп аптасына 1 рет сұралады.",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <p><strong>Конвейер кезеңдері:</strong></p>
+            <ol class="list-decimal pl-5 space-y-1">
+              <li><strong>Жинау:</strong> Күн соңында әр дәріхананың кассалық жүйесі (POS) сатылымды орталық серверге/S3-ке жібереді.</li>
+              <li><strong>Өңдеу:</strong> Түнгі Batch-жұмыс (Airflow + Python/SQL) деректерді тазартып, дәрі атауларын ортақ анықтамалықпен біріктіреді.</li>
+              <li><strong>Сақтау және Есеп:</strong> Тазартылған дерек DWH-қа түсіп, аптасына бір рет (мыс. дүйсенбі 08:00-де) басшылыққа автоматты апталық дашборд/PDF есеп қалыптасады.</li>
+            </ol>
+            <div class="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-900">
+              <strong>Неге пакеттік (Batch) өңдеу жеткілікті?</strong>
+              <p class="mt-1">Бизнеске секундтық немесе нақты уақыттағы дерек қажет емес — шешім апталық есеп негізінде қабылданады. Streaming (Kafka/Flink) жүйесін құру әлдеқайда қымбат әрі күрделі, ал Batch арзан, сенімді және талапты 100% қанағаттандырады.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 30,
+        block: 3,
+        blockName: "Архитектура кейстері",
+        question: "Фитнес-қосымшада үш түрлі дерек бар: пайдаланушы профилі (кесте), жаттығулар журналы (JSON) және фотосуреттер. Әр түріне сақтау тәсілін таңдап, жүйенің жалпы сызбасын ұсыныңыз.",
+        takeaway: "Профиль → PostgreSQL (реляциялық); Жаттығу JSON → MongoDB/PostgreSQL JSONB; Фотосурет → Object Storage (AWS S3/MinIO) + ДҚ-да сілтеме.",
+        answerHtml: `
+          <div class="mb-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+            <svg viewBox="0 0 640 165" class="w-full max-w-[620px] mx-auto h-auto text-xs">
+              <rect x="10" y="52" width="120" height="60" rx="8" fill="#4f46e5" />
+              <text x="70" y="79" text-anchor="middle" fill="#ffffff" font-weight="bold">Фитнес App</text>
+              <text x="70" y="96" text-anchor="middle" fill="#e0e7ff" font-size="10">API Gateway</text>
+
+              <line x1="130" y1="65" x2="210" y2="30" stroke="#64748b" stroke-width="2" />
+              <line x1="130" y1="82" x2="210" y2="82" stroke="#64748b" stroke-width="2" />
+              <line x1="130" y1="99" x2="210" y2="134" stroke="#64748b" stroke-width="2" />
+
+              <rect x="210" y="8" width="230" height="42" rx="8" fill="#eff6ff" stroke="#3b82f6" />
+              <text x="325" y="26" text-anchor="middle" fill="#1e3a8a" font-weight="bold">PostgreSQL (Реляциялық ДҚ)</text>
+              <text x="325" y="41" text-anchor="middle" fill="#1d4ed8" font-size="10">Пайдаланушы профилі + фото URL</text>
+
+              <rect x="210" y="61" width="230" height="42" rx="8" fill="#fef3c7" stroke="#f59e0b" />
+              <text x="325" y="79" text-anchor="middle" fill="#78350f" font-weight="bold">MongoDB (NoSQL / JSONB)</text>
+              <text x="325" y="94" text-anchor="middle" fill="#b45309" font-size="10">Жаттығулар журналы (икемді JSON)</text>
+
+              <rect x="210" y="114" width="230" height="42" rx="8" fill="#ecfdf5" stroke="#10b981" />
+              <text x="325" y="132" text-anchor="middle" fill="#065f46" font-weight="bold">Object Storage (AWS S3 / MinIO)</text>
+              <text x="325" y="147" text-anchor="middle" fill="#047857" font-size="10">Фотосуреттер (+ CDN арқылы беру)</text>
+
+              <rect x="475" y="52" width="150" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="550" y="78" text-anchor="middle" fill="#0f172a" font-weight="bold">Аналитика (DWH)</text>
+              <text x="550" y="95" text-anchor="middle" fill="#475569" font-size="10">ETL → Белсенділік есебі</text>
+              <line x1="440" y1="30" x2="475" y2="70" stroke="#94a3b8" stroke-dasharray="4" stroke-width="1.5" />
+              <line x1="440" y1="82" x2="475" y2="82" stroke="#94a3b8" stroke-dasharray="4" stroke-width="1.5" />
+            </svg>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-sm">
+            <li><strong>Профиль (кесте) → PostgreSQL:</strong> Қатаң құрылым, ACID транзакциялары және <code>user_id</code> арқылы байланыс үшін ең тиімдісі.</li>
+            <li><strong>Жаттығу журналы (JSON) → MongoDB (немесе PostgreSQL JSONB):</strong> Әр жаттығу түрінің өрістері әртүрлі (жүгіру, штанга, йога), схемасы жиі өзгеретіндіктен құжаттық ДҚ қолайлы.</li>
+            <li><strong>Фотосуреттер → Object Storage (S3 / MinIO):</strong> Бинарлық файлдарды ДҚ ішінде сақтау базаны ауырлатады, сондықтан файл S3-ке сақталып, ДҚ-да тек сілтемесі (URL) тұрады.</li>
+          </ul>
+        `
+      }
+    ];
+
+    // State
+    let progress = {};
+    let currentMode = 'study';
+    let selectedBlock = 'all';
+    let selectedStatus = 'all';
+    let searchQuery = '';
+    let expandedIds = new Set([1]);
+
+    // Flashcard state
+    let fcList = [...QUESTIONS];
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    // Exam state
+    let examTicket = [];
+    let examGrades = {};
+    let examTimerSec = 0;
+    let examInterval = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('de_exam_progress_v1');
+        if (saved) progress = JSON.parse(saved);
+        const theme = localStorage.getItem('de_exam_theme_v1');
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+      updateThemeIcon();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('de_exam_progress_v1', JSON.stringify(progress));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('themeIcon');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('de_exam_theme_v1', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      } catch (e) {}
+      updateThemeIcon();
+    });
+
+    function updateStats() {
+      const masteredCount = QUESTIONS.filter(q => progress[q.id] === 'mastered').length;
+      const b1 = QUESTIONS.filter(q => q.block === 1 && progress[q.id] === 'mastered').length;
+      const b2 = QUESTIONS.filter(q => q.block === 2 && progress[q.id] === 'mastered').length;
+      const b3 = QUESTIONS.filter(q => q.block === 3 && progress[q.id] === 'mastered').length;
+      const pct = Math.round((masteredCount / QUESTIONS.length) * 100);
+
+      document.getElementById('headerProgressText').textContent = `${masteredCount} / 30`;
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('statTotal').textContent = `${pct}%`;
+      document.getElementById('statBlock1').textContent = `${b1} / 10`;
+      document.getElementById('statBlock2').textContent = `${b2} / 10`;
+      document.getElementById('statBlock3').textContent = `${b3} / 10`;
+    }
+
+    function setQuestionStatus(id, status) {
+      if (progress[id] === status) {
+        delete progress[id];
+      } else {
+        progress[id] = status;
+      }
+      saveProgress();
+      renderStudyList();
+      if (currentMode === 'flashcards') renderFlashcard();
+    }
+
+    function copyText(text, btn) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(fallback);
+      } else {
+        fallback();
+      }
+      const orig = btn.textContent;
+      btn.textContent = 'Көшірілді ✓';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'mastered') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Дайын ✓</span>';
+      }
+      if (status === 'review') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Қайталау ↻</span>';
+      }
+      return '';
+    }
+
+    function getBlockColor(block) {
+      if (block === 1) return 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300';
+      if (block === 2) return 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300';
+      return 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300';
+    }
+
+    function renderStudyList() {
+      const container = document.getElementById('questionsContainer');
+      const qLower = searchQuery.trim().toLowerCase();
+
+      const filtered = QUESTIONS.filter(q => {
+        if (selectedBlock !== 'all' && String(q.block) !== selectedBlock) return false;
+        const st = progress[q.id] || 'unmarked';
+        if (selectedStatus !== 'all' && st !== selectedStatus) return false;
+        if (qLower) {
+          const hay = `${q.id} ${q.question} ${q.takeaway}`.toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center text-slate-500">
+            Сүзгі бойынша сұрақтар табылмады. Іздеу шарттарын өзгертіп көріңіз.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(q => {
+        const isOpen = expandedIds.has(q.id);
+        const st = progress[q.id];
+        return `
+          <article class="bg-white dark:bg-slate-900 border ${st === 'mastered' ? 'border-emerald-300 dark:border-emerald-900' : st === 'review' ? 'border-amber-300 dark:border-amber-900' : 'border-slate-200 dark:border-slate-800'} rounded-xl overflow-hidden transition-all">
+            <button type="button" data-toggle-id="${q.id}" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">#${q.id}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${getBlockColor(q.block)}">${q.blockName}</span>
+                  ${getStatusBadge(st)}
+                </div>
+                <h3 class="text-sm sm:text-base font-semibold leading-snug">${q.question}</h3>
+              </div>
+              <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-slate-400 shrink-0 mt-1"></i>
+            </button>
+
+            <div class="${isOpen ? 'block' : 'hidden'} border-t border-slate-100 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+              <div class="p-3 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                <strong>Емтихандағы негізгі түйін:</strong> ${q.takeaway}
+              </div>
+
+              <div class="text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${q.answerHtml}
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs text-slate-400">Меңгеру деңгейін белгілеңіз:</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-status-id="${q.id}" data-status-val="review" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${st === 'review' ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-amber-950'}">
+                    Қайталау керек ↻
+                  </button>
+                  <button type="button" data-status-id="${q.id}" data-status-val="mastered" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${st === 'mastered' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-950'}">
+                    Дайын ✓
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-toggle-id'));
+          if (expandedIds.has(id)) expandedIds.delete(id);
+          else expandedIds.add(id);
+          renderStudyList();
+        });
+      });
+
+      container.querySelectorAll('[data-status-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-status-id'));
+          const val = btn.getAttribute('data-status-val');
+          setQuestionStatus(id, val);
+        });
+      });
+
+      container.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.nextElementSibling.innerText;
+          copyText(code, btn);
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Filters
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderStudyList();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', (e) => {
+      selectedStatus = e.target.value;
+      renderStudyList();
+    });
+
+    document.querySelectorAll('.block-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedBlock = btn.getAttribute('data-block');
+        document.querySelectorAll('.block-filter').forEach(b => {
+          b.className = b === btn
+            ? 'block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+            : 'block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        });
+        renderStudyList();
+      });
+    });
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      QUESTIONS.forEach(q => expandedIds.add(q.id));
+      renderStudyList();
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      expandedIds.clear();
+      renderStudyList();
+    });
+
+    // Mode Switching
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('studyView').classList.toggle('hidden', mode !== 'study');
+      document.getElementById('flashcardsView').classList.toggle('hidden', mode !== 'flashcards');
+      document.getElementById('examView').classList.toggle('hidden', mode !== 'exam');
+
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        const active = tab.getAttribute('data-mode') === mode;
+        tab.className = active
+          ? 'mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors bg-indigo-600 text-white'
+          : 'mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+
+      if (mode === 'flashcards') {
+        applyFlashcardFilter();
+      } else if (mode === 'exam' && examTicket.length === 0) {
+        generateExamTicket();
+      }
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchMode(tab.getAttribute('data-mode')));
+    });
+
+    // Flashcards Logic
+    function applyFlashcardFilter() {
+      const f = document.getElementById('fcFilter').value;
+      if (f === 'all') fcList = [...QUESTIONS];
+      else if (f === 'review') fcList = QUESTIONS.filter(q => progress[q.id] === 'review');
+      else if (f === 'unmastered') fcList = QUESTIONS.filter(q => progress[q.id] !== 'mastered');
+      else fcList = QUESTIONS.filter(q => String(q.block) === f);
+
+      if (fcList.length === 0) {
+        fcList = [...QUESTIONS];
+        showToast('Бұл сүзгіде сұрақ жоқ, барлығы көрсетілді');
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const q = fcList[fcIndex];
+      const wrapper = document.getElementById('fcCardWrapper');
+      wrapper.classList.toggle('flashcard-flipped', fcFlipped);
+      document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcList.length}`;
+      document.getElementById('fcBadge').textContent = `Сұрақ #${q.id} • ${q.blockName}`;
+      document.getElementById('fcQuestion').textContent = q.question;
+      document.getElementById('fcAnswer').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-amber-100/70 dark:bg-amber-950/50 text-xs font-semibold text-amber-900 dark:text-amber-200 mb-2">
+          Түйін: ${q.takeaway}
+        </div>
+        ${q.answerHtml}
+      `;
+      const st = progress[q.id];
+      document.getElementById('fcStatusLabel').textContent = st === 'mastered' ? 'Дайын ✓' : st === 'review' ? 'Қайталау ↻' : 'Оқылмаған';
+    }
+
+    document.getElementById('fcCardWrapper').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      fcFlipped = !fcFlipped;
+      document.getElementById('fcCardWrapper').classList.toggle('flashcard-flipped', fcFlipped);
+    });
+
+    document.getElementById('fcFilter').addEventListener('change', applyFlashcardFilter);
+
+    document.getElementById('fcShuffleBtn').addEventListener('click', () => {
+      for (let i = fcList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcList[i], fcList[j]] = [fcList[j], fcList[i]];
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+      showToast('Карталар араластырылды');
+    });
+
+    document.getElementById('fcPrevBtn').addEventListener('click', () => {
+      fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcNextBtn').addEventListener('click', () => {
+      fcIndex = (fcIndex + 1) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcReviewBtn').addEventListener('click', () => {
+      const q = fcList[fcIndex];
+      progress[q.id] = 'review';
+      saveProgress();
+      fcIndex = (fcIndex + 1) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcMasterBtn').addEventListener('click', () => {
+      const q = fcList[fcIndex];
+      progress[q.id] = 'mastered';
+      saveProgress();
+      fcIndex = (fcIndex + 1) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (currentMode !== 'flashcards') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        fcFlipped = !fcFlipped;
+        document.getElementById('fcCardWrapper').classList.toggle('flashcard-flipped', fcFlipped);
+      } else if (e.code === 'ArrowRight') {
+        fcIndex = (fcIndex + 1) % fcList.length;
+        fcFlipped = false;
+        renderFlashcard();
+      } else if (e.code === 'ArrowLeft') {
+        fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+        fcFlipped = false;
+        renderFlashcard();
+      }
+    });
+
+    // Exam Simulator Logic
+    function pickRandom(arr, n) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, n);
+    }
+
+    function generateExamTicket() {
+      const count = Number(document.getElementById('examCountSelect').value);
+      const b1 = QUESTIONS.filter(q => q.block === 1);
+      const b2 = QUESTIONS.filter(q => q.block === 2);
+      const b3 = QUESTIONS.filter(q => q.block === 3);
+
+      if (count === 3) {
+        examTicket = [...pickRandom(b1, 1), ...pickRandom(b2, 1), ...pickRandom(b3, 1)];
+      } else if (count === 6) {
+        examTicket = [...pickRandom(b1, 2), ...pickRandom(b2, 2), ...pickRandom(b3, 2)];
+      } else {
+        examTicket = [...pickRandom(b1, 3), ...pickRandom(b2, 4), ...pickRandom(b3, 3)];
+      }
+
+      examGrades = {};
+      examTimerSec = 0;
+      clearInterval(examInterval);
+      examInterval = setInterval(() => {
+        examTimerSec++;
+        const m = String(Math.floor(examTimerSec / 60)).padStart(2, '0');
+        const s = String(examTimerSec % 60).padStart(2, '0');
+        document.getElementById('examTimerDisplay').textContent = `${m}:${s}`;
+      }, 1000);
+
+      renderExamTicket();
+    }
+
+    function renderExamTicket() {
+      const container = document.getElementById('examQuestionsContainer');
+      const gradedCount = Object.keys(examGrades).length;
+      const correctCount = Object.values(examGrades).filter(v => v === 'full').length;
+      document.getElementById('examScoreBadge').textContent = `Бағаланған: ${gradedCount} / ${examTicket.length} (Толық: ${correctCount})`;
+
+      container.innerHTML = examTicket.map((q, idx) => {
+        const grade = examGrades[q.id];
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Билет сұрағы ${idx + 1} (#${q.id} • ${q.blockName})</span>
+              ${grade ? `<span class="text-xs font-bold ${grade === 'full' ? 'text-emerald-600' : 'text-amber-600'}">${grade === 'full' ? 'Толық білдім ✓' : 'Қайталау керек ↻'}</span>` : ''}
+            </div>
+            <h3 class="text-base font-bold">${q.question}</h3>
+            <textarea rows="3" placeholder="Ойыңызды немесе SQL/Python кодыңызды осында жазып жаттығыңыз..." class="w-full p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" data-reveal-id="${q.id}" class="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Жауапты тексеру
+              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" data-grade-id="${q.id}" data-grade-val="need_review" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${grade === 'need_review' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'}">Қиналдым ↻</button>
+                <button type="button" data-grade-id="${q.id}" data-grade-val="full" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${grade === 'full' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'}">Толық білдім ✓</button>
+              </div>
+            </div>
+
+            <div id="examAns_${q.id}" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-sm">
+              <div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-xs font-semibold text-amber-900 dark:text-amber-200">Түйін: ${q.takeaway}</div>
+              ${q.answerHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-reveal-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-reveal-id');
+          document.getElementById(`examAns_${id}`).classList.toggle('hidden');
+        });
+      });
+
+      container.querySelectorAll('[data-grade-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-grade-id'));
+          const val = btn.getAttribute('data-grade-val');
+          examGrades[id] = val;
+          progress[id] = val === 'full' ? 'mastered' : 'review';
+          saveProgress();
+          renderExamTicket();
+          document.getElementById(`examAns_${id}`).classList.remove('hidden');
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('generateTicketBtn').addEventListener('click', generateExamTicket);
+    document.getElementById('examCountSelect').addEventListener('change', generateExamTicket);
+
+    // Reset Modal
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      progress = {};
+      saveProgress();
+      renderStudyList();
+      document.getElementById('confirmModal').classList.add('hidden');
+      showToast('Прогресс нөлденді');
+    });
+
+    // Init
+    loadState();
+    updateStats();
+    renderStudyList();
+  </script>
+</body>
+</html>
