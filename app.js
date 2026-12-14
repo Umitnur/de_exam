@@ -1318,3 +1318,145 @@ async function boot() {
 }
 
 window.addEventListener('DOMContentLoaded', boot);
+// === GITHUB PAGES / СТАТИКАЛЫҚ ХОСТИНГ РЕЖИМІ ===
+(function setupStaticFallback() {
+  const isStaticHost = location.hostname.endsWith('github.io') || location.protocol === 'file:';
+  if (!isStaticHost) return;
+
+  const USERS_KEY = 'nesip_static_users_v1';
+  const VAULT_PREFIX = 'nesip_static_vault_';
+
+  const getUsers = () => {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch { return {}; }
+  };
+  const setUsers = u => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+
+  const getVault = email => {
+    try { return JSON.parse(localStorage.getItem(VAULT_PREFIX + email) || 'null'); } catch { return null; }
+  };
+  const setVault = (email, data) => localStorage.setItem(VAULT_PREFIX + email, JSON.stringify(data));
+
+  const pubUser = u => u ? ({
+    email: u.email, name: u.name, currency: u.currency || '₸',
+    aiName: u.aiName || 'Ақылбек', aiNamed: !!u.aiNamed,
+    aiProvider: u.aiProvider || 'pollinations', aiKey: u.aiKey || '',
+    welcomeAnim: u.welcomeAnim !== false, lang: u.lang || 'kk', avatar: u.avatar || null
+  }) : null;
+
+  function makeUser(email, name, password) {
+    return {
+      email, name: (name || email.split('@')[0] || 'Қолданушы').trim(),
+      password: String(password),
+      createdAt: new Date().toISOString(),
+      currency: '₸', aiName: 'Ақылбек', aiNamed: false,
+      aiProvider: 'pollinations', aiKey: '', welcomeAnim: true, lang: 'kk', avatar: null
+    };
+  }
+
+  async function staticAI(user, vault, question) {
+    const txs = (vault && vault.transactions) || [];
+    const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+    const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+    const balance = Number(vault?.balanceBase || 0) + income - expense;
+    const system = `Сен "${user.aiName || 'Ақылбек'}" есімді қазақша сөйлейтін жеке қаржылық кеңесшісің. Пайдаланушы: ${user.name}. Баланс: ${balance}₸, кіріс: ${income}₸, шығыс: ${expense}₸. Қысқа, нақты, қазақша жауап бер.`;
+
+    try {
+      const r = await fetch('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'openai',
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: question }
+          ]
+        })
+      });
+      if (r.ok) {
+        const d = await r.json();
+        const txt = d?.choices?.[0]?.message?.content;
+        if (txt && txt.trim()) return txt.trim();
+      }
+    } catch {}
+
+    return `${user.name}, таза балансыңыз ${Math.round(balance).toLocaleString('ru-RU')}₸. Кіріс ${Math.round(income).toLocaleString('ru-RU')}₸, шығыс ${Math.round(expense).toLocaleString('ru-RU')}₸. 50/30/20 ережесі бойынша табыстың 20%-ын жинаққа бөлуге тырысыңыз.`;
+  }
+
+  api = async function (path, opts = {}) {
+    const method = (opts.method || 'GET').toUpperCase();
+    let body = {};
+    try { body = opts.body ? JSON.parse(opts.body) : {}; } catch {}
+
+    const token = (state.token || '').replace(/^static:/, '');
+    const users = getUsers();
+    const user = token ? users[token] : null;
+
+    if (path === '/api/auth/register' && method === 'POST') {
+      const email = String(body.email || '').toLowerCase().trim();
+      const password = String(body.password || '');
+      const name = String(body.name || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email дұрыс емес');
+      if (password.length < 6) throw new Error('Құпия сөз кемінде 6 таңба болсын');
+      if (!name) throw new Error('Атыңызды жазыңыз');
+      if (users[email]) throw new Error('Бұл email тіркелген. Кіру қойындысын басыңыз.');
+      users[email] = makeUser(email, name, password);
+      setUsers(users);
+      return { ok: true, token: 'static:' + email, user: pubUser(users[email]), vault: null };
+    }
+
+    if (path === '/api/auth/login' && method === 'POST') {
+      const email = String(body.email || '').toLowerCase().trim();
+      const password = String(body.password || '');
+      const u = users[email];
+      if (!u || u.password !== password) throw new Error('Email немесе құпия сөз қате');
+      return { ok: true, token: 'static:' + email, user: pubUser(u), vault: getVault(email) };
+    }
+
+    if (path === '/api/auth/me' && method === 'GET') {
+      if (!user) throw new Error('Сессия мерзімі өтті');
+      return { user: pubUser(user), vault: getVault(user.email) };
+    }
+
+    if (path === '/api/auth/change-password' && method === 'POST') {
+      if (!user) throw new Error('Авторизация қажет');
+      if (user.password !== body.currentPassword) throw new Error('Ағымдағы құпия сөз қате');
+      if (!body.newPassword || body.newPassword.length < 6) throw new Error('Жаңа құпия сөз кемінде 6 таңба болсын');
+      user.password = body.newPassword;
+      users[user.email] = user;
+      setUsers(users);
+      return { ok: true };
+    }
+
+    if (path === '/api/profile' && method === 'POST') {
+      if (!user) throw new Error('Авторизация қажет');
+      const allowed = ['name', 'currency', 'aiName', 'aiNamed', 'aiProvider', 'aiKey', 'welcomeAnim', 'lang', 'avatar'];
+      allowed.forEach(k => {
+        if (body[k] !== undefined) user[k] = body[k];
+      });
+      users[user.email] = user;
+      setUsers(users);
+      return { ok: true, user: pubUser(user) };
+    }
+
+    if (path === '/api/vault' && method === 'GET') {
+      if (!user) throw new Error('Авторизация қажет');
+      return { data: getVault(user.email) };
+    }
+
+    if (path === '/api/vault' && method === 'POST') {
+      if (!user) throw new Error('Авторизация қажет');
+      setVault(user.email, body.data || {});
+      return { ok: true, syncedAt: new Date().toISOString() };
+    }
+
+    if (path === '/api/ai/chat' && method === 'POST') {
+      if (!user) throw new Error('Авторизация қажет');
+      const reply = await staticAI(user, getVault(user.email), String(body.question || ''));
+      return { reply };
+    }
+
+    throw new Error('API endpoint табылмады');
+  };
+
+  setTimeout(() => setSyncPill('GitHub Pages • Статикалық режим'), 300);
+})();
