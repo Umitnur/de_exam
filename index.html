@@ -1,0 +1,1749 @@
+<!doctype html>
+<html lang="kk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>NESIP v1.0.0 — Қаржылық сауаттылық пен ырыс-несібе кеңістігі</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- INLINE LOGO MARK -->
+    <svg style="display: none" aria-hidden="true">
+      <defs>
+        <linearGradient id="mgLeft" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="52%" stop-color="#dce9ff" />
+          <stop offset="100%" stop-color="#7ea6ff" />
+        </linearGradient>
+        <linearGradient id="mgRight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#9bbaff" />
+        </linearGradient>
+        <linearGradient id="mgWhite" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#edf4ff" />
+        </linearGradient>
+      </defs>
+      <symbol id="nesip-mark" viewBox="0 0 1020 430">
+        <g transform="translate(0,-120)">
+          <path
+            d="M438 212 C464 202 490 208 502 230 L456 470 C434 488 406 500 378 504 C396 406 416 308 438 212 Z"
+            fill="url(#mgLeft)"
+          />
+          <path
+            d="M426 214 C504 184 584 198 648 256 L756 356 C836 308 906 248 964 174 C984 150 1004 170 986 198 C920 302 842 386 752 440 C690 398 634 352 582 300 C534 252 486 224 430 238 Z"
+            fill="url(#mgWhite)"
+          />
+          <path
+            d="M646 490 C762 454 876 382 978 250 C994 230 1014 250 996 276 C882 410 770 484 660 514 Z"
+            fill="#ffffff"
+          />
+          <path
+            d="M756 464 C802 500 856 510 904 476 L910 410 C856 454 806 464 762 442 Z"
+            fill="url(#mgRight)"
+          />
+          <rect x="808" y="252" width="42" height="92" rx="4" fill="#ffffff" />
+          <rect x="866" y="196" width="42" height="148" rx="4" fill="#ffffff" />
+          <rect x="924" y="136" width="42" height="208" rx="4" fill="#ffffff" />
+        </g>
+      </symbol>
+    </svg>
+
+    <!-- 1. AUTH -->
+    <div id="auth-screen">
+      <div class="auth-shell glass-strong">
+        <img src="/logo.svg" alt="NESIP" class="auth-logo-img" />
+        <h2 id="auth-title">Жүйеге кіру</h2>
+        <p id="auth-subtitle" class="auth-sub">
+          NESIP-пен бірге қаржыңызды саналы басқарыңыз
+        </p>
+
+        <div class="auth-tabs">
+          <button
+            id="tab-login"
+            class="active"
+            onclick="switchAuthTab('login')"
+          >
+            Кіру
+          </button>
+          <button id="tab-register" onclick="switchAuthTab('register')">
+            Тіркелу
+          </button>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)">
+          <div class="field" id="field-name" hidden>
+            <label>Атыңыз</label>
+            <div class="input-wrap">
+              <input
+                id="inp-name"
+                type="text"
+                placeholder="Мысалы: Арман"
+                autocomplete="name"
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <div class="input-wrap">
+              <input
+                id="inp-email"
+                type="email"
+                placeholder="arman@nesip.kz"
+                required
+                autocomplete="email"
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label>Құпия сөз</label>
+            <div class="input-wrap">
+              <input
+                id="inp-pass"
+                type="password"
+                placeholder="Кемінде 6 таңба"
+                required
+                minlength="6"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                onclick="toggleAuthPass()"
+                class="mini-link"
+              >
+                Көрсету
+              </button>
+            </div>
+          </div>
+          <div id="auth-error" class="auth-error"></div>
+          <button
+            type="submit"
+            class="btn-ice"
+            style="width: 100%"
+            id="auth-submit-btn"
+          >
+            Кіру
+          </button>
+        </form>
+
+        <div class="or-line">Немесе жылдам кіру</div>
+        <div class="oauth-row">
+          <button class="oauth-btn" type="button" onclick="quickAuth('google')">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path
+                fill="#EA4335"
+                d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.1 17.7 9.5 24 9.5z"
+              />
+              <path
+                fill="#4285F4"
+                d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"
+              />
+              <path
+                fill="#34A853"
+                d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.7-6c-2.1 1.4-4.8 2.3-7.5 2.3-6.3 0-11.6-3.6-13.5-8.6l-7.9 6.2C6.5 42.6 14.6 48 24 48z"
+              />
+            </svg>
+            Google
+          </button>
+          <button class="oauth-btn" type="button" onclick="quickAuth('apple')">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="#FFFFFF"
+              aria-hidden="true"
+            >
+              <path
+                d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"
+              />
+            </svg>
+            Apple
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. WELCOME (AUTO 1.8s, NO BUTTON) -->
+    <div id="welcome-screen">
+      <div class="welcome-inner">
+        <img src="/logo.svg" alt="NESIP" class="welcome-logo" />
+        <div class="welcome-h1">Қош<br />келдіңіз</div>
+        <p class="welcome-sub">
+          NESIP-ке қош келдіңіз • Қаржылық сауаттылық пен берекелі болашағыңыз
+          осында басталады
+        </p>
+        <div class="welcome-card glass-strong">
+          <h3 id="welcome-greet">Сәлем!</h3>
+          <p style="font-size: 12.5px; color: var(--text-soft)">
+            Жеке қаржы кеңістігіңіз дайындалуда...
+          </p>
+          <div class="tilted-stage">
+            <div class="tilted-card">
+              <div class="chip"></div>
+              <div class="r1"></div>
+              <div class="r2"></div>
+            </div>
+          </div>
+          <div style="font-size: 12.5px; color: var(--text-soft)">
+            Тез • Қауіпсіз • Сенімді
+          </div>
+        </div>
+        <div class="welcome-progress"><span id="welcome-bar"></span></div>
+      </div>
+    </div>
+
+    <!-- 3. ONBOARDING AI NAME (ONCE) -->
+    <div id="onboarding-modal">
+      <div class="onboard-box glass-strong">
+        <span class="eyebrow">ЖЕКЕ КЕҢЕСШІҢІЗ</span>
+        <h2>Өз ЖИ кеңесшіңізге ат қойыңыз</h2>
+        <p>
+          Бұл көмекші сіздің кіріс-шығысыңызды талдап, жеке кеңес береді. Есімді
+          кейін Баптаулардан өзгертуге болады.
+        </p>
+        <div class="name-chips" id="ai-name-chips">
+          <button
+            type="button"
+            class="name-chip selected"
+            onclick="pickAIName(this, 'Ақылбек')"
+          >
+            Ақылбек
+          </button>
+          <button
+            type="button"
+            class="name-chip"
+            onclick="pickAIName(this, 'Береке')"
+          >
+            Береке
+          </button>
+          <button
+            type="button"
+            class="name-chip"
+            onclick="pickAIName(this, 'Нұрсая')"
+          >
+            Нұрсая
+          </button>
+          <button
+            type="button"
+            class="name-chip"
+            onclick="pickAIName(this, 'Қаржыгер')"
+          >
+            Қаржыгер
+          </button>
+          <button
+            type="button"
+            class="name-chip"
+            onclick="pickAIName(this, 'Сана')"
+          >
+            Сана
+          </button>
+        </div>
+        <div class="field">
+          <label>Немесе өз қалаған есіміңіз</label>
+          <div class="input-wrap">
+            <input id="onboard-ai-input" type="text" value="Ақылбек" />
+          </div>
+        </div>
+        <button
+          class="btn-ice"
+          style="width: 100%"
+          onclick="saveOnboardAIName()"
+        >
+          Сақтап, бастаймыз →
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. APP SHELL -->
+    <div id="app-shell">
+      <aside class="sidebar">
+        <div>
+          <div class="side-brand">
+            <div class="logo-box">
+              <svg viewBox="0 0 1020 430"><use href="#nesip-mark" /></svg>
+            </div>
+            <div>
+              <div class="brand-name">NESIP</div>
+              <div class="brand-sub">v1.0.0 • Navy</div>
+            </div>
+          </div>
+
+          <div class="nav-label">Негізгі кеңістік</div>
+          <nav>
+            <button
+              class="nav-btn active"
+              data-view="home"
+              onclick="navigate('home')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z" />
+              </svg>
+              Басты бет
+            </button>
+            <button
+              class="nav-btn"
+              data-view="finance"
+              onclick="navigate('finance')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+              Ырыс-несібемді қолға алу
+            </button>
+            <button
+              class="nav-btn"
+              data-view="goals"
+              onclick="navigate('goals')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="4" />
+              </svg>
+              Мақсаттар мен қор
+            </button>
+            <button
+              class="nav-btn"
+              data-view="cards"
+              onclick="navigate('cards')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+              Карточкалар мен шоттар
+            </button>
+          </nav>
+
+          <div class="nav-label">Даму және береке</div>
+          <nav>
+            <button class="nav-btn" data-view="ai" onclick="navigate('ai')">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"
+                />
+              </svg>
+              ЖИ кеңес
+            </button>
+            <button
+              class="nav-btn"
+              data-view="learn"
+              onclick="navigate('learn')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="4" width="18" height="14" rx="2" />
+                <polygon
+                  points="10,8 16,11 10,14"
+                  fill="currentColor"
+                  stroke="none"
+                />
+              </svg>
+              Ақылыңа ақыл қос
+            </button>
+            <button
+              class="nav-btn"
+              data-view="settings"
+              onclick="navigate('settings')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"
+                />
+              </svg>
+              Баптаулар
+            </button>
+          </nav>
+        </div>
+        <div class="sidebar-quote">
+          <h5>✦ Ырыс — есепте және ниетте</h5>
+          <p>
+            Әр теңгенің өз орны болса, әр айдың соңында тыныштық пен береке
+            қалады.
+          </p>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <div class="breadcrumb">
+            <span class="topbar-mark"
+              ><svg viewBox="0 0 1020 430"><use href="#nesip-mark" /></svg
+            ></span>
+            <span>NESIP</span>
+            <span class="bc-sep">/</span>
+            <strong id="bc-title">Басты бет</strong>
+          </div>
+          <div class="topbar-right">
+            <span class="sync-pill" id="sync-status-pill"
+              ><i></i> Backend v1.0.0 • Дайын</span
+            >
+            <button
+              class="btn-ice sm"
+              onclick="
+                navigate('finance');
+                setTimeout(
+                  () => document.getElementById('tx-amount')?.focus(),
+                  200,
+                );
+              "
+            >
+              + Жаңа жазба
+            </button>
+            <div
+              class="user-chip"
+              onclick="navigate('settings')"
+              style="cursor: pointer"
+            >
+              <div class="avatar" id="tb-avatar">А</div>
+              <span id="tb-name">Арман</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- HOME -->
+          <section class="view active" id="view-home">
+            <div class="home-greeting glass-strong">
+              <div>
+                <span class="eyebrow">ЫРЫС-НЕСІБЕ ЖӘНЕ ҚАРЖЫЛЫҚ ТЫНЫШТЫҚ</span>
+                <h1 id="home-greet-title">Қайырлы күн!</h1>
+                <p>
+                  Бүгін қаржыңның бір ғана саласына кішкентай қамқорлық жасасаң
+                  болды — сол қадам болашағыңды нығайтады.
+                </p>
+              </div>
+              <div class="home-date-box">
+                <strong id="home-today-date">—</strong>
+                <span>Бүгінгі ниет • Тыныштық</span>
+              </div>
+            </div>
+
+            <div class="hub-3-grid">
+              <div class="hub-card glass-strong" onclick="navigate('finance')">
+                <div>
+                  <div
+                    class="hub-icon"
+                    style="background: rgba(85, 200, 255, 0.16); color: #7be0ff"
+                  >
+                    📊
+                  </div>
+                  <h3>Ырыс-несібемді қолға алу</h3>
+                  <p>
+                    Күнделікті кіріс-шығыс, бүгінге қауіпсіз қаражат, 50/30/20
+                    ережесі, қарыз және зекет/садақа есебі.
+                  </p>
+                </div>
+                <div class="hub-cta">
+                  <span>Қаржыны басқару</span><span>→</span>
+                </div>
+              </div>
+              <div class="hub-card glass-strong" onclick="navigate('ai')">
+                <div>
+                  <div
+                    class="hub-icon"
+                    style="background: var(--green-soft); color: var(--green)"
+                  >
+                    ✦
+                  </div>
+                  <h3>
+                    ЖИ кеңес
+                    <span class="badge income" id="home-ai-badge"
+                      >Ақылбек AI</span
+                    >
+                  </h3>
+                  <p>
+                    Деректеріңізге қарап жеке кеңес беретін, сұрақтарыңызға тірі
+                    жауап қайтаратын қаржылық серіктес.
+                  </p>
+                </div>
+                <div class="hub-cta" style="color: var(--green)">
+                  <span>ЖИ-мен сөйлесу</span><span>→</span>
+                </div>
+              </div>
+              <div class="hub-card glass-strong" onclick="navigate('learn')">
+                <div>
+                  <div
+                    class="hub-icon"
+                    style="background: var(--amber-soft); color: var(--amber)"
+                  >
+                    🎬
+                  </div>
+                  <h3>Ақылыңа ақыл қос</h3>
+                  <p>
+                    Шын ойнайтын қаржылық бейнетаспалар және санаттарға бөлінген
+                    ырыс-несібе дұғалары.
+                  </p>
+                </div>
+                <div class="hub-cta" style="color: var(--amber)">
+                  <span>Бейне мен дұға</span><span>→</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-secondary-grid">
+              <div class="safe-card glass">
+                <div>
+                  <span class="eyebrow">БҮГІНГЕ ҚАУІПСІЗ ҚАРАЖАТ</span>
+                  <div class="safe-amount" id="home-safe-amount">₸ 0</div>
+                  <p
+                    style="font-size: 13.5px; color: var(--text-soft)"
+                    id="home-safe-desc"
+                  >
+                    Есептелуде...
+                  </p>
+                </div>
+                <div class="quick-add-row">
+                  <button
+                    class="quick-pill"
+                    onclick="quickAddTx('expense', 3500, 'Тамақ', 'Түскі ас')"
+                  >
+                    + Түскі ас 3 500₸
+                  </button>
+                  <button
+                    class="quick-pill"
+                    onclick="
+                      quickAddTx('expense', 500, 'Көлік', 'Қоғамдық көлік')
+                    "
+                  >
+                    + Көлік 500₸
+                  </button>
+                  <button
+                    class="quick-pill"
+                    onclick="
+                      quickAddTx('income', 50000, 'Жалақы', 'Қосымша табыс')
+                    "
+                  >
+                    + Кіріс қосу
+                  </button>
+                  <button class="quick-pill" onclick="navigate('finance')">
+                    Толық нысан →
+                  </button>
+                </div>
+              </div>
+              <div class="daily-wisdom glass">
+                <div>
+                  <span class="eyebrow" style="color: var(--amber)"
+                    >БҮГІНГІ ҚҰНДЫЛЫҚ</span
+                  >
+                  <blockquote>
+                    «Аз болса да, тұрақты жиналған қаражат — ертеңгі күннің ең
+                    үлкен тыныштығы.»
+                  </blockquote>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <span style="font-size: 12.5px; color: var(--text-muted)"
+                    >3 айлық шығын = қауіпсіздік жастығы</span
+                  >
+                  <button
+                    class="btn-glass"
+                    style="padding: 7px 12px; font-size: 12px"
+                    onclick="navigate('learn')"
+                  >
+                    Бейнелер →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- FINANCE -->
+          <section class="view" id="view-finance">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">ҚАРЖЫ ҚОЗҒАЛЫСЫ МЕН БЮДЖЕТ</span>
+                <h2>Ырыс-несібемді қолға алу</h2>
+                <p>
+                  Кіріс пен шығыс санаттары бөлек. Бюджет, қарыз, зекет және
+                  жинақ бір жерде.
+                </p>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                <button class="btn-glass" onclick="exportCSV()">
+                  CSV жүктеу ⬇
+                </button>
+                <button
+                  class="btn-ice sm"
+                  onclick="document.getElementById('tx-amount').focus()"
+                >
+                  + Операция қосу
+                </button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card glass">
+                <div class="kpi-label">Жалпы баланс</div>
+                <div class="kpi-val" id="fin-balance">₸0</div>
+                <div class="kpi-sub">Барлық қаражат қалдығы</div>
+              </div>
+              <div class="kpi-card glass">
+                <div class="kpi-label">Жалпы кіріс</div>
+                <div
+                  class="kpi-val"
+                  style="color: var(--green)"
+                  id="fin-income"
+                >
+                  ₸0
+                </div>
+                <div class="kpi-sub">Түскен табыс</div>
+              </div>
+              <div class="kpi-card glass">
+                <div class="kpi-label">Жалпы шығыс</div>
+                <div
+                  class="kpi-val"
+                  style="color: var(--orange)"
+                  id="fin-expense"
+                >
+                  ₸0
+                </div>
+                <div class="kpi-sub">Жұмсалған қаражат</div>
+              </div>
+              <div class="kpi-card glass">
+                <div class="kpi-label">Бүгінге қауіпсіз</div>
+                <div
+                  class="kpi-val"
+                  style="color: var(--cyan-bright)"
+                  id="fin-safe"
+                >
+                  ₸0
+                </div>
+                <div class="kpi-sub">Міндетті төлемді шегергенде</div>
+              </div>
+            </div>
+
+            <div class="glass card-pad" style="margin-bottom: 18px">
+              <div class="card-title">
+                <span>50 / 30 / 20 Бюджет ережесі</span
+                ><span class="badge cyan" id="budget-rule-badge"
+                  >Есептелуде...</span
+                >
+              </div>
+              <div class="budget-rule-bar">
+                <div class="rule-seg">
+                  <strong id="rule-50-val">₸0</strong
+                  ><span>Міндетті қажеттіліктер (50%)</span>
+                </div>
+                <div class="rule-seg">
+                  <strong id="rule-30-val">₸0</strong
+                  ><span>Қалаулар (30%)</span>
+                </div>
+                <div class="rule-seg">
+                  <strong id="rule-20-val">₸0</strong
+                  ><span>Жинақ пен береке (20%)</span>
+                </div>
+              </div>
+              <p
+                style="font-size: 13px; color: var(--text-soft)"
+                id="budget-rule-advice"
+              ></p>
+            </div>
+
+            <div class="grid-2">
+              <div class="glass card-pad">
+                <div class="card-title">
+                  <span>Күнделікті кіріс / шығыс жазу</span>
+                  <div style="display: flex; gap: 6px">
+                    <button
+                      id="txbtn-expense"
+                      class="btn-cyan"
+                      style="
+                        padding: 6px 12px;
+                        font-size: 12px;
+                        background: linear-gradient(135deg, #e11d48, #fb7185);
+                        color: #fff;
+                      "
+                      onclick="setTxType('expense')"
+                    >
+                      − Шығыс
+                    </button>
+                    <button
+                      id="txbtn-income"
+                      class="btn-glass"
+                      style="padding: 6px 12px; font-size: 12px"
+                      onclick="setTxType('income')"
+                    >
+                      + Кіріс
+                    </button>
+                  </div>
+                </div>
+                <form onsubmit="addTransaction(event)">
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 10px;
+                    "
+                  >
+                    <div class="field">
+                      <label>Сома (₸)</label>
+                      <div class="input-wrap">
+                        <input
+                          id="tx-amount"
+                          type="number"
+                          placeholder="Мысалы: 5000"
+                          required
+                          min="1"
+                        />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Санат</label>
+                      <div class="input-wrap">
+                        <select id="tx-category"></select>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 10px;
+                    "
+                  >
+                    <div class="field">
+                      <label>Күні</label>
+                      <div class="input-wrap">
+                        <input id="tx-date" type="date" required />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Сипаттама</label>
+                      <div class="input-wrap">
+                        <input
+                          id="tx-desc"
+                          type="text"
+                          placeholder="Мысалы: Азық-түлік"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn-ice" style="width: 100%">
+                    Операцияны сақтау
+                  </button>
+                </form>
+              </div>
+
+              <div class="glass card-pad">
+                <div class="card-title">
+                  <span>Санаттар бойынша шығын</span>
+                </div>
+                <div class="bar-chart" id="finance-chart"></div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="glass card-pad">
+                <div class="card-title">
+                  <span>Санат лимиттері (Конверттер)</span>
+                </div>
+                <div class="envelope-grid" id="envelopes-container"></div>
+              </div>
+              <div class="glass card-pad">
+                <div class="card-title">
+                  <span>Бөліп төлеу / Міндетті төлемдер</span>
+                </div>
+                <div id="installments-list" style="margin-bottom: 11px"></div>
+                <form
+                  onsubmit="addInstallment(event)"
+                  style="display: flex; flex-direction: column; gap: 8px"
+                >
+                  <input
+                    id="inst-title"
+                    class="input-plain"
+                    style="height: 40px"
+                    placeholder="Атауы (мысалы: Телефон бөліп төлеу)"
+                    required
+                  />
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 8px;
+                    "
+                  >
+                    <input
+                      id="inst-monthly"
+                      type="number"
+                      class="input-plain"
+                      style="height: 40px"
+                      placeholder="Айлық төлем ₸"
+                      required
+                      min="1000"
+                    />
+                    <input
+                      id="inst-left"
+                      type="number"
+                      class="input-plain"
+                      style="height: 40px"
+                      placeholder="Қалған ай саны"
+                      required
+                      min="1"
+                    />
+                  </div>
+                  <button type="submit" class="btn-glass" style="width: 100%">
+                    + Міндетті төлем қосу
+                  </button>
+                </form>
+              </div>
+              <div class="glass card-pad">
+                <div class="card-title">
+                  <span>Зекет және Садақа есебі</span>
+                </div>
+                <p
+                  style="
+                    font-size: 13px;
+                    color: var(--text-soft);
+                    margin-bottom: 10px;
+                  "
+                >
+                  Жинақ қорыңыздан жылына 2.5% зекет мөлшерін есептеп,
+                  қайырымдылық ниетін жүйелі ұстаңыз.
+                </p>
+                <div
+                  style="
+                    padding: 12px;
+                    border-radius: 14px;
+                    background: rgba(8, 20, 48, 0.65);
+                    border: 1px solid rgba(154, 198, 255, 0.16);
+                    margin-bottom: 11px;
+                  "
+                >
+                  <div style="font-size: 12px; color: var(--text-muted)">
+                    Есептік зекет (2.5%)
+                  </div>
+                  <div
+                    style="
+                      font-size: 23px;
+                      font-weight: 800;
+                      color: var(--cyan-bright);
+                    "
+                    id="zakat-calc-val"
+                  >
+                    ₸0
+                  </div>
+                </div>
+                <form
+                  onsubmit="addCharity(event)"
+                  style="display: flex; gap: 8px"
+                >
+                  <input
+                    id="charity-amount"
+                    type="number"
+                    class="input-plain"
+                    placeholder="Садақа сомасы ₸"
+                    required
+                    min="100"
+                  />
+                  <button type="submit" class="btn-cyan">Белгілеу</button>
+                </form>
+                <div
+                  style="
+                    margin-top: 9px;
+                    font-size: 12.5px;
+                    color: var(--text-soft);
+                  "
+                >
+                  Жалпы қайырымдылық:
+                  <strong id="charity-total-val" style="color: #fff">₸0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass card-pad">
+              <div class="card-title">
+                <span>Барлық операциялар тарихы</span>
+                <select
+                  id="tx-filter-type"
+                  class="input-plain"
+                  style="height: 36px; width: auto"
+                  onchange="renderFinance()"
+                >
+                  <option value="all">Барлығы</option>
+                  <option value="income">Кіріс</option>
+                  <option value="expense">Шығыс</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Операция</th>
+                      <th>Санат</th>
+                      <th>Күні</th>
+                      <th>Түрі</th>
+                      <th>Сома</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tx-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- GOALS & DEBTS -->
+          <section class="view" id="view-goals">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">БОЛАШАҚҚА ДАЙЫНДЫҚ</span>
+                <h2>Мақсаттар мен қор</h2>
+                <p>
+                  Мақсаттарды басқарыңыз және төмендегі «Қарыз қосу» бөлімінде
+                  міндеттемелерді тіркеңіз.
+                </p>
+              </div>
+              <button class="btn-ice sm" onclick="toggleGoalForm()">
+                + Мақсат қосу
+              </button>
+            </div>
+
+            <div class="grid-2-eq">
+              <div class="glass card-pad">
+                <div class="card-title">
+                  <span>Жылдам мақсат шаблондары</span>
+                </div>
+                <p
+                  style="
+                    font-size: 13px;
+                    color: var(--text-soft);
+                    margin-bottom: 11px;
+                  "
+                >
+                  Бір басу арқылы дайын мақсат құрып, мерзімі мен айлық жоспарын
+                  автоматты есептеңіз:
+                </p>
+                <div class="quick-add-row">
+                  <button
+                    class="quick-pill"
+                    onclick="
+                      addTemplateGoal('Қауіпсіздік жастығы', 1500000, 12)
+                    "
+                  >
+                    🛡 Қауіпсіздік жастығы
+                  </button>
+                  <button
+                    class="quick-pill"
+                    onclick="
+                      addTemplateGoal('Бастапқы жарна (Пәтер)', 5000000, 36)
+                    "
+                  >
+                    🏠 Пәтер жарнасы
+                  </button>
+                  <button
+                    class="quick-pill"
+                    onclick="addTemplateGoal('Көлік қоры', 3500000, 24)"
+                  >
+                    🚗 Көлік қоры
+                  </button>
+                  <button
+                    class="quick-pill"
+                    onclick="addTemplateGoal('Оқу / Білім', 800000, 8)"
+                  >
+                    🎓 Білім қоры
+                  </button>
+                  <button
+                    class="quick-pill"
+                    onclick="addTemplateGoal('Сапар / Демалыс', 400000, 6)"
+                  >
+                    ✈ Сапар қоры
+                  </button>
+                </div>
+              </div>
+              <div class="challenge-banner glass">
+                <span class="eyebrow" style="color: var(--green)"
+                  >ЖИНАҚ ЧЕЛЛЕНДЖІ</span
+                >
+                <h3>52-апталық челлендж</h3>
+                <p>
+                  Апта сайын жинасаңыз, жыл соңында
+                  <strong id="challenge-sum-val" style="color: #fff"
+                    >₸520,000</strong
+                  >
+                  қор жиналады.
+                </p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button class="btn-glass" onclick="startChallenge(5000)">
+                    Аптасына 5 000₸
+                  </button>
+                  <button class="btn-cyan" onclick="startChallenge(10000)">
+                    Аптасына 10 000₸
+                  </button>
+                </div>
+                <div
+                  style="
+                    margin-top: 9px;
+                    font-size: 12.5px;
+                    color: var(--text-soft);
+                  "
+                  id="challenge-progress-label"
+                ></div>
+              </div>
+            </div>
+
+            <div
+              class="glass card-pad"
+              id="new-goal-box"
+              hidden
+              style="margin-bottom: 18px"
+            >
+              <h4
+                style="font-size: 16px; font-weight: 800; margin-bottom: 12px"
+              >
+                Жаңа мақсат құру
+              </h4>
+              <form onsubmit="addGoal(event)" class="goal-form">
+                <div class="field">
+                  <label>Мақсат атауы</label
+                  ><input
+                    id="goal-title"
+                    class="input-plain"
+                    placeholder="Мысалы: Жеке үй"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label>Қажетті сома ₸</label
+                  ><input
+                    id="goal-target"
+                    type="number"
+                    class="input-plain"
+                    placeholder="2000000"
+                    required
+                    min="10000"
+                  />
+                </div>
+                <div class="field">
+                  <label>Бастапқы жинақ ₸</label
+                  ><input
+                    id="goal-initial"
+                    type="number"
+                    class="input-plain"
+                    placeholder="0"
+                    min="0"
+                  />
+                </div>
+                <div class="field">
+                  <label>Мерзім (ай)</label
+                  ><input
+                    id="goal-months"
+                    type="number"
+                    class="input-plain"
+                    value="12"
+                    min="1"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn-ice sm" style="height: 46px">
+                  Құру
+                </button>
+              </form>
+            </div>
+
+            <div
+              class="grid-3"
+              id="goals-grid"
+              style="margin-bottom: 18px"
+            ></div>
+
+            <!-- DEBTS -->
+            <div class="glass card-pad" id="debts-section">
+              <div class="card-title">
+                <span>Қарыз қосу (Міндеттемелер)</span>
+                <span class="badge amber" id="debts-total-badge"
+                  >Белсенді қарыз: ₸0</span
+                >
+              </div>
+              <p
+                style="
+                  font-size: 13px;
+                  color: var(--text-soft);
+                  margin-bottom: 13px;
+                "
+              >
+                Кімге, қанша және қашан өтеу керектігін жазып қойыңыз — мерзімі
+                жақындағанда жүйе ескертеді.
+              </p>
+              <div id="debts-list" style="margin-bottom: 15px"></div>
+              <form onsubmit="addDebt(event)" class="debt-form">
+                <input
+                  id="debt-who"
+                  class="input-plain"
+                  placeholder="Кімге (адам/ұйым)"
+                  required
+                />
+                <input
+                  id="debt-amount"
+                  type="number"
+                  class="input-plain"
+                  placeholder="Сомасы ₸"
+                  required
+                  min="100"
+                />
+                <input
+                  id="debt-date"
+                  type="date"
+                  class="input-plain"
+                  required
+                />
+                <input
+                  id="debt-note"
+                  class="input-plain"
+                  placeholder="Сипаттама (міндетті емес)"
+                />
+                <button
+                  type="submit"
+                  class="btn-ice sm"
+                  style="height: 46px; white-space: nowrap"
+                >
+                  + Қарыз қосу
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <!-- CARDS -->
+          <section class="view" id="view-cards">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">ШОТТАР МЕН КАРТАЛАР</span>
+                <h2>Карточкалар мен шоттар</h2>
+                <p>Негізгі және жинақ шоттарыңыздың қалдығын бақылаңыз.</p>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div
+                id="cards-grid"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px"
+              ></div>
+              <div class="glass card-pad">
+                <div class="card-title"><span>Жаңа карта / шот қосу</span></div>
+                <form onsubmit="addCard(event)">
+                  <div class="field">
+                    <label>Карта атауы</label>
+                    <div class="input-wrap">
+                      <input
+                        id="card-name"
+                        placeholder="Мысалы: Kaspi Gold"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 10px;
+                    "
+                  >
+                    <div class="field">
+                      <label>Соңғы 4 сан</label>
+                      <div class="input-wrap">
+                        <input
+                          id="card-last4"
+                          maxlength="4"
+                          placeholder="4821"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Қалдық сома ₸</label>
+                      <div class="input-wrap">
+                        <input
+                          id="card-balance"
+                          type="number"
+                          placeholder="250000"
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Түсі</label>
+                    <div class="input-wrap">
+                      <select id="card-color">
+                        <option value="navy">Midnight Navy</option>
+                        <option value="teal">Emerald Teal</option>
+                        <option value="purple">Royal Indigo</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn-ice sm">Картаны қосу</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- AI -->
+          <section class="view" id="view-ai">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">ЖЕКЕ ЖИ ҚАРЖЫ КЕҢЕСШІСІ</span>
+                <h2 id="ai-page-title">Ақылбек — ЖИ кеңес</h2>
+                <p>Нақты деректеріңізге сүйеніп, жауабын анимациямен жазады.</p>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                <button class="btn-glass" onclick="renameAIQuick()">
+                  Кеңесші атын өзгерту
+                </button>
+                <button class="btn-glass" onclick="clearAIChat()">
+                  Чатты тазалау
+                </button>
+              </div>
+            </div>
+
+            <div class="ai-status-banner" id="ai-diagnostic-banner"></div>
+
+            <div class="grid-2">
+              <div class="glass card-pad">
+                <div class="card-title">
+                  <span>ЖИ кеңесшімен сұхбат</span
+                  ><span class="badge cyan" id="ai-model-badge"
+                    >Pollinations Free AI</span
+                  >
+                </div>
+                <div class="chat-box" id="ai-chat-box"></div>
+                <div class="ai-chips">
+                  <button
+                    class="ai-chip"
+                    onclick="
+                      askAIPreset(
+                        'Менің қаржылық ахуалымды талда және 3 нақты қадам ұсын',
+                      )
+                    "
+                  >
+                    Ахуалды талда
+                  </button>
+                  <button
+                    class="ai-chip"
+                    onclick="
+                      askAIPreset(
+                        '50/30/20 ережесі бойынша айлық бюджетімді жоспарла',
+                      )
+                    "
+                  >
+                    50/30/20 жоспары
+                  </button>
+                  <button
+                    class="ai-chip"
+                    onclick="
+                      askAIPreset(
+                        'Бөліп төлеу мен қарыздан қалай тез арылуға болады?',
+                      )
+                    "
+                  >
+                    Қарыздан шығу
+                  </button>
+                  <button
+                    class="ai-chip"
+                    onclick="
+                      askAIPreset('7 күндік шығынымды азайту жоспарын құр')
+                    "
+                  >
+                    7 күндік үнемдеу
+                  </button>
+                  <button
+                    class="ai-chip"
+                    onclick="
+                      askAIPreset(
+                        'Зекет пен садақаны қалай дұрыс есептеп, жоспарлау керек?',
+                      )
+                    "
+                  >
+                    Зекет / садақа
+                  </button>
+                </div>
+                <form
+                  onsubmit="submitAIChat(event)"
+                  style="display: flex; gap: 8px"
+                >
+                  <div class="input-wrap" style="flex: 1">
+                    <input
+                      id="ai-input"
+                      placeholder="Кеңесшіге сұрағыңызды жазыңыз..."
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-glass"
+                    title="Дауыспен айту"
+                    onclick="startVoiceInput()"
+                  >
+                    🎤
+                  </button>
+                  <button type="submit" class="btn-ice sm" id="ai-send-btn">
+                    Жіберу
+                  </button>
+                </form>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 14px">
+                <div class="glass card-pad">
+                  <span class="eyebrow">01 / ҚАРЖЫЛЫҚ ДИАГНОСТИКА</span>
+                  <div
+                    id="ai-metrics-list"
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      gap: 10px;
+                      margin-top: 8px;
+                    "
+                  ></div>
+                </div>
+                <div class="glass card-pad">
+                  <span class="eyebrow">02 / АВТОМАТТЫ КЕҢЕС</span>
+                  <p
+                    style="
+                      font-size: 13.5px;
+                      color: var(--text-soft);
+                      line-height: 1.6;
+                      margin-top: 6px;
+                    "
+                    id="ai-auto-tip"
+                  ></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- LEARN: VIDEOS + DUAS -->
+          <section class="view" id="view-learn">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">БІЛІМ МЕН РУХАНИ ТЫНЫШТЫҚ</span>
+                <h2>Ақылыңа ақыл қос</h2>
+                <p>
+                  Шын ойнайтын бейнетаспалар және санаттарға бөлінген
+                  ырыс-несібе дұғалары.
+                </p>
+              </div>
+            </div>
+
+            <div class="auth-tabs" style="max-width: 460px; margin-top: 0">
+              <button
+                id="ltab-videos"
+                class="active"
+                onclick="switchLearnTab('videos')"
+              >
+                Бейнетаспалар
+              </button>
+              <button id="ltab-duas" onclick="switchLearnTab('duas')">
+                Ырыс-несібе дұғалары
+              </button>
+            </div>
+
+            <div id="panel-videos">
+              <div class="videos-grid" id="videos-grid"></div>
+            </div>
+
+            <div id="panel-duas" hidden>
+              <div class="dua-filters" id="duas-filters"></div>
+              <div id="duas-container"></div>
+            </div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section class="view" id="view-settings">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">ПРОФИЛЬ ЖӘНЕ BACKEND v1.0.0</span>
+                <h2>Баптаулар</h2>
+                <p>Профиль, аватарка, құпия сөз және ЖИ баптаулары.</p>
+              </div>
+            </div>
+
+            <div class="grid-2-eq">
+              <div class="glass-strong card-pad">
+                <div class="card-title"><span>Профиль өзгерту</span></div>
+                <div class="avatar-row">
+                  <div class="avatar lg" id="set-avatar-preview">А</div>
+                  <div style="display: flex; flex-direction: column; gap: 8px">
+                    <input
+                      type="file"
+                      id="avatar-file"
+                      accept="image/*"
+                      hidden
+                      onchange="handleAvatarUpload(event)"
+                    />
+                    <button
+                      type="button"
+                      class="btn-ice sm"
+                      onclick="document.getElementById('avatar-file').click()"
+                    >
+                      Сурет жүктеу
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-glass"
+                      style="padding: 7px 12px; font-size: 12px"
+                      onclick="removeAvatar()"
+                    >
+                      Аватарды өшіру
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Көрсетілетін есім</label>
+                  <div class="input-wrap"><input id="set-name" required /></div>
+                </div>
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 10px;
+                  "
+                >
+                  <div class="field">
+                    <label>Email (тіркелген)</label>
+                    <div class="input-wrap">
+                      <input id="set-email" readonly style="opacity: 0.75" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Валюта</label>
+                    <div class="input-wrap">
+                      <select id="set-currency">
+                        <option value="₸">Теңге (₸)</option>
+                        <option value="$">Доллар ($)</option>
+                        <option value="€">Евро (€)</option>
+                        <option value="₽">Рубль (₽)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="btn-ice" onclick="saveProfile()">
+                  Профильді сақтау
+                </button>
+
+                <div class="section-divider"></div>
+
+                <div class="card-title"><span>Құпия сөзді өзгерту</span></div>
+                <form onsubmit="changePassword(event)">
+                  <div class="field">
+                    <label>Ағымдағы құпия сөз</label>
+                    <div class="input-wrap">
+                      <input
+                        id="pass-current"
+                        type="password"
+                        placeholder="Ескі құпия сөз"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 10px;
+                    "
+                  >
+                    <div class="field">
+                      <label>Жаңа құпия сөз</label>
+                      <div class="input-wrap">
+                        <input
+                          id="pass-new"
+                          type="password"
+                          placeholder="Кемінде 6 таңба"
+                          required
+                          minlength="6"
+                        />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Қайталау</label>
+                      <div class="input-wrap">
+                        <input
+                          id="pass-confirm"
+                          type="password"
+                          placeholder="Қайталаңыз"
+                          required
+                          minlength="6"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn-cyan">
+                    Құпия сөзді жаңарту
+                  </button>
+                </form>
+              </div>
+
+              <div class="glass-strong card-pad">
+                <div class="card-title"><span>ЖИ кеңесші баптаулары</span></div>
+                <form onsubmit="saveAISettings(event)">
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 10px;
+                    "
+                  >
+                    <div class="field">
+                      <label>Кеңесші атауы</label>
+                      <div class="input-wrap">
+                        <input id="set-ai-name" placeholder="Ақылбек" />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>AI API режимі</label>
+                      <div class="input-wrap">
+                        <select id="set-ai-provider">
+                          <option value="pollinations">
+                            Pollinations AI (Тегін)
+                          </option>
+                          <option value="openrouter">
+                            OpenRouter / Gemini (Кілтпен)
+                          </option>
+                          <option value="local">Жергілікті талдау</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Қосымша AI API кілті (міндетті емес)</label>
+                    <div class="input-wrap">
+                      <input
+                        id="set-ai-key"
+                        type="password"
+                        placeholder="sk-or-... немесе AIza..."
+                      />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn-ice sm">
+                    ЖИ баптауын сақтау
+                  </button>
+                </form>
+
+                <div class="section-divider"></div>
+
+                <div class="card-title"><span>Жүйе баптаулары</span></div>
+                <div class="setting-row">
+                  <div>
+                    <strong>«Қош келдіңіз» анимациясы</strong>
+                    <p>Кіре сала 1.8 секундтық сәлемдесу анимациясын көрсету</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    id="set-welcome-anim"
+                    style="width: 20px; height: 20px; accent-color: #55c8ff"
+                    onchange="toggleWelcomeAnim(this.checked)"
+                  />
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Дерекқор және Backend</strong>
+                    <p id="backend-info-text">Server JSON DB + scrypt</p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-glass"
+                    onclick="exportBackupJSON()"
+                  >
+                    JSON Бэкап
+                  </button>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                    margin-top: 16px;
+                  "
+                >
+                  <button
+                    type="button"
+                    class="btn-glass"
+                    onclick="replayWelcome()"
+                  >
+                    Анимацияны тексеру
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-glass"
+                    style="
+                      color: var(--red);
+                      border-color: rgba(251, 113, 133, 0.4);
+                    "
+                    onclick="logout()"
+                  >
+                    Шығу
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <!-- MOBILE BOTTOM NAV -->
+      <nav class="mobile-nav">
+        <button
+          class="mnav-btn active"
+          data-view="home"
+          onclick="navigate('home')"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z" /></svg
+          >Басты
+        </button>
+        <button
+          class="mnav-btn"
+          data-view="finance"
+          onclick="navigate('finance')"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" /></svg
+          >Қаржы
+        </button>
+        <button class="mnav-btn" data-view="goals" onclick="navigate('goals')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" /></svg
+          >Мақсат
+        </button>
+        <button class="mnav-btn" data-view="cards" onclick="navigate('cards')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <line x1="2" y1="10" x2="22" y2="10" /></svg
+          >Карта
+        </button>
+        <button class="mnav-btn" data-view="ai" onclick="navigate('ai')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"
+            /></svg
+          >ЖИ
+        </button>
+        <button class="mnav-btn" data-view="learn" onclick="navigate('learn')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="4" width="18" height="14" rx="2" />
+            <polygon
+              points="10,8 16,11 10,14"
+              fill="currentColor"
+              stroke="none"
+            /></svg
+          >Ақыл қос
+        </button>
+      </nav>
+    </div>
+
+    <!-- VIDEO MODAL -->
+    <div class="modal-overlay" id="video-modal">
+      <div class="video-modal-box glass-strong">
+        <div class="modal-head">
+          <h3 id="video-title">Бейне</h3>
+          <button
+            class="del-btn"
+            style="font-size: 18px"
+            onclick="closeVideo()"
+          >
+            ✕
+          </button>
+        </div>
+        <video
+          id="video-player"
+          controls
+          playsinline
+          preload="metadata"
+        ></video>
+        <div id="video-error" class="video-error" hidden>
+          Бейне жүктелмеді. Интернет байланысын тексеріңіз немесе кейінірек
+          қайталап көріңіз.
+        </div>
+        <p id="video-desc"></p>
+      </div>
+    </div>
+
+    <div id="toast">Сақталды!</div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

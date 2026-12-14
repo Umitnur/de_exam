@@ -1,0 +1,15 @@
+# Тәуелділіктер
+node_modules/
+
+# Жергілікті деректер мен құпиялар
+data/
+.env
+*.env
+
+# Жүйелік файлдар
+.DS_Store
+Thumbs.db
+
+# Логтар
+*.log
+npm-debug.log*

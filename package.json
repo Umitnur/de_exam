@@ -1,0 +1,13 @@
+{
+  "name": "nesip",
+  "version": "1.0.0",
+  "description": "NESIP — жеке қаржы және ырыс-несібе веб-қосымшасы",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "zip": "node create-zip.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
