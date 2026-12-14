@@ -350,3 +350,23 @@ tr:last-child td { border-bottom: none; }
   .welcome-card { padding: 15px 12px; }
   .tilted-card { width: 145px; height: 88px; }
 }
+/* Автозаполнение мен нативті инпуттардың ақ фонын кетіру */
+html, body, input, select, textarea {
+  color-scheme: dark;
+}
+.input-wrap input,
+.input-wrap select,
+.input-plain {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+.input-wrap input:-webkit-autofill,
+.input-wrap input:-webkit-autofill:hover,
+.input-wrap input:-webkit-autofill:focus,
+.input-wrap input:-webkit-autofill:active,
+.input-plain:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0b183a inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
