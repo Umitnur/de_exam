@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Деректерді талдау — Емтиханға дайындық платформасы (30 сұрақ)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .flashcard-inner {
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+    pre::-webkit-scrollbar { height: 6px; }
+    pre::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold truncate">Деректерді талдау</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Ертеңгі емтиханға дайындық • 30 сұрақ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+          <span class="text-slate-500 dark:text-slate-400">Дайындық:</span>
+          <span id="headerProgressText" class="font-bold text-emerald-600 dark:text-emerald-400">0 / 30</span>
+        </div>
+        <button id="resetProgressBtn" type="button" title="Прогресті нөлдеу" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button id="themeToggleBtn" type="button" title="Тақырыпты ауыстыру" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Tabs & Progress Bar -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-2.5">
+      <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-2.5">
+        <div id="globalProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <nav class="flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-mode="study" class="mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors bg-emerald-600 text-white">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Конспект (30)</span>
+        </button>
+        <button type="button" data-mode="flashcards" class="mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>Флеш-карталар</span>
+        </button>
+        <button type="button" data-mode="exam" class="mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>Емтихан билеті</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <!-- STUDY MODE -->
+    <section id="studyView" class="space-y-5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Жалпы прогресс</div>
+          <div id="statTotal" class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0%</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">1-блок: Теория (1–10)</div>
+          <div id="statBlock1" class="text-xl font-bold mt-1">0 / 10</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">2-блок: Pandas &amp; Визуал (11–20)</div>
+          <div id="statBlock2" class="text-xl font-bold mt-1">0 / 10</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-500 dark:text-slate-400">3-блок: Метрика &amp; Кейстер (21–30)</div>
+          <div id="statBlock3" class="text-xl font-bold mt-1">0 / 10</div>
+        </div>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Сұрақ нөмірі немесе кілт сөз (мысалы: pandas, медиана, воронка, precision, A/B)..." class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <select id="statusFilter" class="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Барлық күйі</option>
+            <option value="unmarked">Әлі оқылмаған</option>
+            <option value="review">Қайталау керек</option>
+            <option value="mastered">Дайын (Меңгерілді)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-block="all" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Барлығы (30)</button>
+            <button type="button" data-block="1" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">1-блок: Теория (1–10)</button>
+            <button type="button" data-block="2" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">2-блок: Pandas &amp; График (11–20)</button>
+            <button type="button" data-block="3" class="block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">3-блок: Есеп &amp; Кейстер (21–30)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="expandAllBtn" type="button" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline">Бәрін ашу</button>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <button id="collapseAllBtn" type="button" class="text-xs font-medium text-slate-500 hover:underline">Бәрін жабу</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="questionsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- FLASHCARDS MODE -->
+    <section id="flashcardsView" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-semibold">Сұрыптау:</span>
+          <select id="fcFilter" class="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="all">Барлық 30 сұрақ</option>
+            <option value="review">Тек «Қайталау керек»</option>
+            <option value="unmastered">Дайын еместері</option>
+            <option value="1">1-блок: Теория (1–10)</option>
+            <option value="2">2-блок: Pandas &amp; Визуал (11–20)</option>
+            <option value="3">3-блок: Метрика &amp; Кейстер (21–30)</option>
+          </select>
+          <button id="fcShuffleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Араластыру
+          </button>
+        </div>
+        <div id="fcCounter" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">1 / 30</div>
+      </div>
+
+      <div id="fcCardWrapper" class="relative w-full min-h-[380px] sm:min-h-[420px] cursor-pointer perspective-1000">
+        <div class="flashcard-inner relative w-full min-h-[380px] sm:min-h-[420px]">
+          <div class="flashcard-face absolute inset-0 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span id="fcBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Сұрақ #1</span>
+              <span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Жауапты көру үшін басыңыз</span>
+            </div>
+            <div class="my-auto py-6 text-center">
+              <h2 id="fcQuestion" class="text-lg sm:text-2xl font-bold leading-snug"></h2>
+            </div>
+            <div class="text-center text-xs text-slate-400">Бос орын (Space) — аудару • ← / → — ауыстыру</div>
+          </div>
+          <div class="flashcard-face flashcard-back absolute inset-0 bg-emerald-50/30 dark:bg-slate-900 border-2 border-emerald-500/40 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Емтихан жауабы</span>
+              <span id="fcStatusLabel" class="text-xs font-medium text-slate-500"></span>
+            </div>
+            <div id="fcAnswer" class="text-sm sm:text-base leading-relaxed space-y-2 my-auto overflow-y-auto max-h-[280px] pr-1"></div>
+            <div class="text-center text-xs text-slate-400 mt-3">Қайта бассаңыз, сұраққа оралады</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="fcPrevBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold flex items-center gap-2">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Алдыңғы
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="fcReviewBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-sm font-semibold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Қайталау керек
+          </button>
+          <button id="fcMasterBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-semibold flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Білемін
+          </button>
+        </div>
+        <button id="fcNextBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold flex items-center gap-2">
+          Келесі <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- EXAM SIMULATOR MODE -->
+    <section id="examView" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold">Емтихан билеті симуляторы</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Әр блоктан кездейсоқ сұрақтар түседі. Алдымен жауабын жазып көріп, кейін эталон жауаппен тексеріңіз.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="examCountSelect" class="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+            <option value="3">3 сұрақ (1 билет)</option>
+            <option value="6">6 сұрақ (2 билет)</option>
+            <option value="10">10 сұрақ (Толық тест)</option>
+          </select>
+          <button id="generateTicketBtn" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Жаңа билет
+          </button>
+        </div>
+      </div>
+
+      <div id="examTimerBar" class="flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          <span>Уақыт: <span id="examTimerDisplay" class="font-mono">00:00</span></span>
+        </div>
+        <div id="examScoreBadge" class="text-sm font-bold text-emerald-700 dark:text-emerald-300">Бағаланған: 0 / 3</div>
+      </div>
+
+      <div id="examQuestionsContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-lg"></div>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold">Прогресті нөлдеу керек пе?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400">Барлық белгіленген «Дайын» және «Қайталау керек» күйлері өшіріледі.</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Бас тарту</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold">Иә, нөлдеу</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректерді талдаудың мақсаты мен негізгі кезеңдерін түсіндіріңіз. Кезеңдердің өзара байланысын сипаттаңыз.",
+        takeaway: "Мақсаты — деректен пайдалы ақпарат алып, негізделген бизнес-шешім қабылдау. Кезеңдері циклді түрде байланысқан.",
+        answerHtml: `
+          <p class="text-sm mb-2"><strong>Мақсаты:</strong> Шикі деректерді тазартып, өңдеп, жасырын заңдылықтарды ашу және соның негізінде дұрыс басқарушылық шешім қабылдау.</p>
+          <ol class="list-decimal pl-5 space-y-1 text-sm mb-2">
+            <li><strong>Міндетті қою:</strong> Бизнес-сұрақты нақтылау («Неге сатылым түсті?»).</li>
+            <li><strong>Дерек жинау:</strong> ДҚ, API, CSV, логтардан дерек алу.</li>
+            <li><strong>Тазарту және дайындау:</strong> Бос мәндерді, дубликаттарды, қате типтерді жөндеу.</li>
+            <li><strong>Барлау талдауы (EDA):</strong> Статистика, корреляция, графиктер арқылы заңдылық іздеу.</li>
+            <li><strong>Модельдеу / Терең талдау:</strong> Гипотеза тексеру, болжау немесе сегменттеу.</li>
+            <li><strong>Визуализация және шешім:</strong> Нәтижені басшылыққа дашборд/есеп түрінде ұсыну.</li>
+          </ol>
+          <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Өзара байланысы:</strong> Бұл процесс сызықтық емес, <em>итерациялық (циклді)</em>. Мысалы, EDA кезінде деректе қате табылса, қайтадан тазарту кезеңіне ораламыз; жаңа сұрақ туса — қосымша дерек жинаймыз.</p>
+        `
+      },
+      {
+        id: 2,
+        block: 1,
+        blockName: "Теория",
+        question: "Құрылымдалған, жартылай құрылымдалған және құрылымдалмаған деректерді ұйымдастырылу тәсілі бойынша салыстырыңыз.",
+        takeaway: "Құрылымдалған = қатаң кесте; Жартылай = икемді тег/кілт-мән (JSON); Құрылымдалмаған = схемасыз медиа/мәтін.",
+        answerHtml: `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse border border-slate-200 dark:border-slate-700">
+              <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Түрі</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Ұйымдастырылу тәсілі</th>
+                  <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-left">Мысалы</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Құрылымдалған</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Қатаң алдын ала берілген схема (жолдар мен бағандар). SQL-мен оңай сұралады.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">PostgreSQL кестесі, CSV, Excel</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Жартылай құрылымдалған</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Қатаң кесте жоқ, бірақ иерархия мен өрістерді сипаттайтын тегтер/кілт-мән бар.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">JSON, XML, HTML, лог файлдар</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700 font-semibold">Құрылымдалмаған</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Ішкі деректер моделі жоқ еркін формат; талдау үшін арнайы өңдеу (NLP/CV) қажет.</td>
+                  <td class="p-2.5 border border-slate-200 dark:border-slate-700">Фото, видео, аудио, PDF, пікірлер</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        block: 1,
+        blockName: "Теория",
+        question: "Санаттық және сандық деректердің айырмашылығын түсіндіріңіз. Санаттық деректердің номинал және реттік түрлерін, сандық деректердің дискретті және үздіксіз түрлерін ажыратыңыз.",
+        takeaway: "Санаттық = сапа/топ (номинал: реті жоқ; реттік: реті бар). Сандық = өлшем/сан (дискретті: бүтін саналатын; үздіксіз: кез келген бөлшек).",
+        answerHtml: `
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-emerald-600 dark:text-emerald-400 mb-1.5">Санаттық (Categorical) — топты сипаттайды</h4>
+              <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm">
+                <li><strong>Номинал (Nominal):</strong> Өзара реттілігі жоқ атаулар. <em>Мысалы:</em> қала (Алматы, Астана), құрылғы түрі (iOS, Android).</li>
+                <li><strong>Реттік (Ordinal):</strong> Нақты реті бар, бірақ арақашықтығы бірдей емес. <em>Мысалы:</em> бағалау (төмен, орта, жоғары), киім өлшемі (S, M, L).</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">Сандық (Numerical) — мөлшерді сипаттайды</h4>
+              <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm">
+                <li><strong>Дискретті (Discrete):</strong> Тек саналатын бүтін мәндерді қабылдайды. <em>Мысалы:</em> тапсырыс саны (1, 2, 5), клик саны.</li>
+                <li><strong>Үздіксіз (Continuous):</strong> Белгілі бір аралықта кез келген нақты (бөлшек) мәнді қабылдайды. <em>Мысалы:</em> сессия ұзақтығы (45.3 сек), салмақ, температура.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректерді тазалау мен түрлендірудің мақсаттарын салыстырыңыз. Әр кезеңге тән өңдеу амалдарының қызметін түсіндіріңіз.",
+        takeaway: "Тазалау — қатені жөндеу (NULL, дубликат, ауытқу). Түрлендіру — талдау/модельге ыңғайлы түрге келтіру (масштабтау, кодтау, агрегация).",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+              <strong class="text-emerald-600 dark:text-emerald-400">1. Деректерді тазалау (Data Cleaning):</strong> Мақсаты — деректің дәлдігі мен сапасын арттыру («қоқыстан» арылу).
+              <br><span class="text-xs text-slate-600 dark:text-slate-400"><strong>Амалдары:</strong> Бос мәндерді (<code>NULL</code>) толтыру/жою, дубликаттарды өшіру, теріс баға немесе қате күн сияқты ауытқуларды (outliers) түзету, бос орындарды (<code>strip</code>) алу.</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+              <strong class="text-indigo-600 dark:text-indigo-400">2. Деректерді түрлендіру (Data Transformation):</strong> Мақсаты — таза деректі талдауға немесе ML моделіне жарамды форматқа келтіру.
+              <br><span class="text-xs text-slate-600 dark:text-slate-400"><strong>Амалдары:</strong> Типін ауыстыру (мәтін → <code>datetime</code>), нормализация/стандарттау, санаттарды санға айналдыру (One-Hot Encoding), жаңа белгілер құру (Feature Engineering, мыс: баға × саны = сома).</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 5,
+        block: 1,
+        blockName: "Теория",
+        question: "Орташа мән, медиана және моданы салыстырыңыз. Олардың деректер жиынының орталық үрдісін қалай сипаттайтынын түсіндіріңіз.",
+        takeaway: "Орташа = қосынды/саны (ауытқуға сезімтал); Медиана = ортаңғы мән (ауытқуға төзімді); Мода = ең жиі кездесетін мән (санаттыққа да жарайды).",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>Орташа мән (Mean):</strong> Барлық мәндердің қосындысын санына бөлу. Симметриялы таралуда жақсы, бірақ <em>экстремалды үлкен/кіші мәндерге (outliers) өте сезімтал</em>.</li>
+            <li><strong>Медиана (Median):</strong> Өсу ретімен тізілген қатардың дәл ортасындағы мән (50%-ы одан кіші, 50%-ы үлкен). <em>Ауытқуларға төзімді</em>, сондықтан жалақы, пәтер бағасы сияқты қисайған (skewed) деректерде ең дұрыс көрсеткіш.</li>
+            <li><strong>Мода (Mode):</strong> Деректер жиынында ең жиі кездесетін мән. Сандық та, <em>санаттық</em> деректер (мысалы, ең көп сатылатын тауар түсі) үшін де қолданылады.</li>
+          </ul>
+        `
+      },
+      {
+        id: 6,
+        block: 1,
+        blockName: "Теория",
+        question: "Сипаттамалық және барлау талдауының мақсаттарын салыстырыңыз. Деректердегі заңдылықтар мен ауытқуларды анықтауда визуализацияның рөлін түсіндіріңіз.",
+        takeaway: "Сипаттамалық = нақты фактіні қорыту (KPI, орташа); Барлау (EDA) = гипотеза іздеу, таралу мен байланысты зерттеу. Визуализация жасырын аномалияны бірден көрсетеді.",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <p><strong>Сипаттамалық талдау (Descriptive):</strong> Мақсаты — «Не болды?» деген сұраққа нақты сандармен жауап беру (жиынтық табыс, орташа чек, стандартты ауытқу, есеп беру).</p>
+            <p><strong>Барлау талдауы (EDA — Exploratory Data Analysis):</strong> Мақсаты — деректің ішкі құрылымын терең зерттеу, заңдылықтарды, ауытқуларды (outliers) табу және болашақ модельге гипотезалар құру.</p>
+            <p class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900"><strong>Визуализацияның рөлі:</strong> Бірдей статистикасы (орташа мен дисперсиясы) бар деректердің пішіні мүлде бөлек болуы мүмкін (Анскомб квартеті). Гистограмма, Boxplot және Scatter plot кестеден көрінбейтін кластерлерді, трендтерді және қате нүктелерді секунд ішінде ашады.</p>
+          </div>
+        `
+      },
+      {
+        id: 7,
+        block: 1,
+        blockName: "Теория",
+        question: "Корреляция коэффициентінің таңбасы мен шамасының мағынасын түсіндіріңіз. Корреляция мен себеп-салдарлық байланысты ажыратыңыз.",
+        takeaway: "r ∈ [-1; +1]: таңбасы бағытын (+ тура, - кері), шамасы күшін (|r|→1 күшті, 0 жоқ) көрсетеді. Корреляция ≠ себеп-салдар!",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>Таңбасы (+ / -):</strong> <code>+</code> — тура байланыс (біреуі өссе, екіншісі де өседі); <code>-</code> — кері байланыс (біреуі өссе, екіншісі кемиді).</li>
+            <li><strong>Шамасы (-1 мен +1 арасы):</strong> <code>|r| ≈ 0</code> — сызықтық байланыс жоқ; <code>0.3–0.5</code> — орташа; <code>0.7–1.0</code> — күшті байланыс.</li>
+            <li><strong>Корреляция ≠ Себеп-салдар (Causation):</strong> Екі шаманың бірге өзгеруі бірі екіншісін тудырды деген сөз емес (үшінші жасырын фактор болуы мүмкін). <em>Мысал:</em> Балмұздақ сатылымы мен суға бату оқиғалары бірге өседі, бірақ себебі — ыстық ауа райы (жаз).</li>
+          </ul>
+        `
+      },
+      {
+        id: 8,
+        block: 1,
+        blockName: "Теория",
+        question: "Деректерді топтау мен жинақтаудың қызметін ажыратыңыз. Жинақтау деңгейі көрсеткіштің мағынасына қалай әсер ететінін түсіндіріңіз.",
+        takeaway: "Топтау (Grouping) — ортақ белгі бойынша себетке бөлу; Жинақтау (Aggregation) — әр топтан 1 сан шығару (SUM/AVG). Деңгей тым ірі болса, детальдар жоғалады.",
+        answerHtml: `
+          <div class="space-y-2 text-sm">
+            <p><strong>Топтау (Grouping / <code>GROUP BY</code>):</strong> Деректерді белгілі бір санат бойынша (мысалы, қала, күн, құрылғы) бөлек топтарға жіктеу.</p>
+            <p><strong>Жинақтау (Aggregation):</strong> Әр топтың ішіндегі көп жолдарды бір қорытынды мәнге (<code>SUM</code>, <code>COUNT</code>, <code>AVG</code>, <code>MAX</code>) жиып шығару.</p>
+            <p class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70"><strong>Жинақтау деңгейінің (Granularity) әсері:</strong> Тым ірі деңгей (мыс., жылдық орташа) маусымдық немесе күндік ауытқуларды жасырып тастайды (Симпсон парадоксы тууы мүмкін). Тым ұсақ деңгей (минуттық) шуды көбейтіп, жалпы трендті көруді қиындатады.</p>
+          </div>
+        `
+      },
+      {
+        id: 9,
+        block: 1,
+        blockName: "Теория",
+        question: "Бірөлшемді және көпөлшемді деректерді талдауды салыстырыңыз. Бір айнымалының таралуын сипаттау мен бірнеше айнымалының өзара байланысын зерттеудің айырмашылығын түсіндіріңіз.",
+        takeaway: "Бірөлшемді (Univariate) — 1 бағанның таралуы/ортасы (гистограмма, boxplot). Көпөлшемді (Multivariate) — 2+ бағанның байланысы (scatter, heatmap).",
+        answerHtml: `
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">Бірөлшемді талдау (Univariate)</h4>
+              <p>Тек <strong>бір айнымалыны</strong> жеке зерттейді. Мақсаты — оның орталық үрдісін (орташа, медиана), шашырауын (дисперсия) және таралу пішінін анықтау.</p>
+              <p class="text-xs text-slate-500 mt-1">Графиктері: Гистограмма, Boxplot, Bar chart.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Көпөлшемді талдау (Multivariate)</h4>
+              <p>Бір уақытта <strong>екі немесе одан көп айнымалының</strong> өзара байланысын, әсерін және бірлескен әрекетін зерттейді.</p>
+              <p class="text-xs text-slate-500 mt-1">Графиктері: Scatter plot (түс/өлшем қосып), Корреляциялық Heatmap.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 10,
+        block: 1,
+        blockName: "Теория",
+        question: "Бағандық диаграмма, сызықтық график және шашырау диаграммасын талдау мақсаты бойынша салыстырыңыз. Әр графиктің қандай ақпаратты көрсетуге қолайлы екенін түсіндіріңіз.",
+        takeaway: "Бағандық = санаттарды салыстыру; Сызықтық = уақыт бойынша тренд; Шашырау (Scatter) = екі сандық шаманың байланысы.",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>1. Бағандық диаграмма (Bar Chart):</strong> Әртүрлі <em>санаттардың</em> (қала, құрылғы, тауар) мәндерін өзара салыстыруға арналған.</li>
+            <li><strong>2. Сызықтық график (Line Chart):</strong> Көрсеткіштің <em>уақыт бойынша</em> (күн, ай, жыл) өзгеру динамикасы мен трендін көрсетуге өте қолайлы.</li>
+            <li><strong>3. Шашырау диаграммасы (Scatter Plot):</strong> Екі <em>үздіксіз сандық</em> айнымалының арасындағы корреляцияны, кластерлерді және ауытқуларды көру үшін қолданылады.</li>
+          </ul>
+        `
+      },
+      {
+        id: 11,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "CSV файлын pandas кітапханасындағы read_csv() функциясымен оқыңыз. head() және info() әдістерін қолданып, алғашқы жазбаларды, баған атауларын және дерек типтерін тексеріңіз.",
+        takeaway: "pd.read_csv() → df.head(), df.columns, df.info().",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>import pandas as pd
+
+# 1. CSV файлын оқу
+df = pd.read_csv("data.csv")
+
+# 2. Алғашқы 5 жазбаны көру
+print(df.head())
+
+# 3. Баған атауларын тексеру
+print("Бағандар:", df.columns.tolist())
+
+# 4. Жол саны, бос емес мәндер және дерек типтерін (dtypes) тексеру
+df.info()</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 12,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Кестенің әр бағанындағы бос мәндер санын анықтаңыз. Бос мәндерді алып тастау немесе алмастыру тәсілдерінің бірін қолданып, таңдауыңызды негіздеңіз.",
+        takeaway: "df.isna().sum() арқылы санаймыз. Сандық бағанды медианамен (ауытқуға төзімді), санаттықты 'Белгісіз' немесе модамен алмастыру деректі жоғалтпауға көмектеседі.",
+        answerHtml: `
+          <div class="relative mb-2">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># 1. Әр бағандағы бос мәндер санын анықтау
+print(df.isna().sum())
+
+# 2. Алмастыру (Imputation) тәсілі:
+# Сандық бағанды медианамен толтырамыз (ауытқулар әсер етпеуі үшін)
+df["amount"] = df["amount"].fillna(df["amount"].median())
+
+# Маңызды ID болмаса ғана жолды алып тастаймыз:
+df = df.dropna(subset=["user_id"])</code></pre>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Негіздеме:</strong> Егер бос мәндер аз (1–2%) немесе ID жоқ болса — <code>dropna()</code>. Ал сандық көрсеткіштер көп бос болса, бүкіл жолды өшіріп пайдалы ақпаратты жоғалтпау үшін <code>median()</code>-мен алмастырған тиімді.</p>
+        `
+      },
+      {
+        id: 13,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Оқиғалар журналынан идентификаторы қайталанған жазбаларды табыңыз. Әр оқиға идентификаторы үшін бір жазба қалдырыңыз.",
+        takeaway: "duplicated(subset=['event_id'], keep=False) арқылы табамыз, drop_duplicates(subset=['event_id'], keep='first') арқылы тазалаймыз.",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># 1. Идентификаторы қайталанған барлық жазбаларды табу
+duplicates = df[df.duplicated(subset=["event_id"], keep=False)]
+print("Қайталанған жазбалар саны:", len(duplicates))
+
+# 2. Әр event_id үшін тек алғашқы 1 жазбаны қалдыру
+df_clean = df.drop_duplicates(subset=["event_id"], keep="first")</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 14,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Оқиғаның тіркелу уақыты берілген мәтіндік бағанды күн мен уақыт типіне түрлендіріңіз. Түрлендіруге келмеген мәндерді анықтаңыз.",
+        takeaway: "pd.to_datetime(col, errors='coerce') — қате форматты NaT етеді, сосын isna() арқылы табамыз.",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># Түпнұсқа мәтінді сақтап, datetime типіне түрлендіру
+# errors="coerce" жарамсыз мәндерді NaT (Not a Time) етеді
+df["event_time_dt"] = pd.to_datetime(df["event_time"], errors="coerce")
+
+# Бастапқыда бос емес болып, түрлендіруден кейін NaT болғандарды анықтау
+invalid_dates = df[df["event_time"].notna() & df["event_time_dt"].isna()]
+print("Жарамсыз уақыт мәндері:\n", invalid_dates["event_time"])</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 15,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Сатып алу сомасы 10 000 теңгеден асатын жазбаларды іріктеңіз. Нәтижеде пайдаланушы идентификаторы мен сатып алу сомасын ғана көрсетіңіз.",
+        takeaway: "df.loc[df['amount'] > 10000, ['user_id', 'amount']].",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># Pandas арқылы іріктеу
+result = df.loc[df["amount"] > 10000, ["user_id", "amount"]]
+print(result)
+
+# Немесе SQL-де:
+# SELECT user_id, amount FROM purchases WHERE amount > 10000;</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 16,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Сессияларды құрылғы түрі бойынша топтаңыз. Әр топтағы сессия санын және орташа сессия ұзақтығын есептеп, нәтижені орташа ұзақтық бойынша кему ретімен сұрыптаңыз.",
+        takeaway: "groupby('device_type').agg(session_count=('session_id','count'), avg_duration=('duration','mean')).sort_values('avg_duration', ascending=False).",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>summary = (
+    sessions.groupby("device_type", as_index=False)
+    .agg(
+        session_count=("session_id", "count"),
+        avg_duration=("duration", "mean")
+    )
+    .sort_values(by="avg_duration", ascending=False)
+)
+print(summary)</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 17,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Пайдаланушылар мен сессиялар кестелерін пайдаланушы идентификаторы арқылы біріктіріңіз. Сессиясы жоқ пайдаланушыларды да нәтижеге енгізіңіз.",
+        takeaway: "pd.merge(users, sessions, on='user_id', how='left') — LEFT JOIN қолданамыз.",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># how="left" сол жақ кестедегі (users) барлық пайдаланушыларды сақтайды
+merged = pd.merge(users, sessions, on="user_id", how="left")
+
+# Сессиясы жоқ пайдаланушыларда session_id бағаны NaN болып тұрады
+print(merged.head())</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 18,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Оқиғалар журналы бойынша әр күндегі бірегей пайдаланушылар санын есептеңіз. Бір пайдаланушы бір күнде бірнеше әрекет жасаса да, оны бір рет есептеңіз.",
+        takeaway: "event_time-нан күн (date) бөліп алып, groupby('date')['user_id'].nunique() қолданамыз.",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># 1. Уақыттан тек күнді бөліп алу
+events["date"] = pd.to_datetime(events["event_time"]).dt.date
+
+# 2. Әр күн бойынша бірегей user_id санау (DAU)
+dau = (
+    events.groupby("date")["user_id"]
+    .nunique()
+    .reset_index(name="unique_users")
+)
+print(dau)</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 19,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Жолдарында күндер, бағандарында құрылғы түрлері берілетін жиынтық кесте жасаңыз. Әр ұяшықта тиісті күн мен құрылғы түріне сәйкес сессия санын көрсетіңіз.",
+        takeaway: "pd.pivot_table(sessions, index='date', columns='device_type', values='session_id', aggfunc='count', fill_value=0).",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>sessions["date"] = pd.to_datetime(sessions["start_time"]).dt.date
+
+pivot = pd.pivot_table(
+    sessions,
+    index="date",
+    columns="device_type",
+    values="session_id",
+    aggfunc="count",
+    fill_value=0
+)
+print(pivot)</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 20,
+        block: 2,
+        blockName: "Pandas & Визуал",
+        question: "Белсенді пайдаланушылар санының күндер бойынша өзгерісін сызықтық графикпен, ал құрылғы түрлері бойынша сессия санын бағандық диаграммамен көрсетіңіз. Графиктерге атау беріп, осьтерін белгілеңіз.",
+        takeaway: "plt.plot() (сызықтық) + plt.bar() (бағандық), әрқайсысына title(), xlabel(), ylabel() міндетті.",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+
+# 1. Сызықтық график: күндер бойынша DAU
+axes[0].plot(dau["date"], dau["unique_users"], marker="o", color="#059669")
+axes[0].set_title("Күндер бойынша белсенді пайдаланушылар (DAU)")
+axes[0].set_xlabel("Күн")
+axes[0].set_ylabel("Пайдаланушылар саны")
+axes[0].tick_params(axis="x", rotation=45)
+
+# 2. Бағандық диаграмма: құрылғылар бойынша сессия саны
+axes[1].bar(summary["device_type"], summary["session_count"], color="#4f46e5")
+axes[1].set_title("Құрылғы түрлері бойынша сессия саны")
+axes[1].set_xlabel("Құрылғы түрі")
+axes[1].set_ylabel("Сессия саны")
+
+plt.tight_layout()
+plt.show()</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 21,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "event_id, user_id, event_time, event_type бағандары бар оқиғалар кестесін талдауға дайындау алгоритмін құрастырыңыз. Бос идентификаторларды, жарамсыз уақыт белгілерін және қайталанған оқиға жазбаларын өңдеу ережелерін көрсетіңіз.",
+        takeaway: "1) Бос event_id/user_id жою; 2) event_time → datetime(coerce), NaT жою/бөлек логтау; 3) event_id бойынша дубликат жою; 4) event_type стандарттау.",
+        answerHtml: `
+          <ol class="list-decimal pl-5 space-y-1.5 text-sm mb-3">
+            <li><strong>Бос идентификаторлар:</strong> <code>event_id</code> немесе <code>user_id</code> бос (<code>NULL</code>) жолдарды өшіреміз (<code>dropna(subset=['event_id', 'user_id'])</code>), себебі оларды нақты қолданушыға немесе оқиғаға байлай алмаймыз.</li>
+            <li><strong>Жарамсыз уақыт белгілері:</strong> <code>pd.to_datetime(df['event_time'], errors='coerce')</code> арқылы түрлендіріп, <code>NaT</code> және болашақ күндерді (<code>&gt; now()</code>) алып тастаймыз.</li>
+            <li><strong>Қайталанған оқиғалар:</strong> <code>event_id</code> бойынша дубликаттарды <code>drop_duplicates(subset=['event_id'], keep='first')</code> арқылы жоямыз.</li>
+            <li><strong>Санатты тазарту:</strong> <code>event_type</code> бағанын кіші әріпке келтіріп, бос орындарды тазалаймыз (<code>str.strip().str.lower()</code>).</li>
+          </ol>
+        `
+      },
+      {
+        id: 22,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Пайдаланушылар кестесі мен сессиялар кестесін user_id арқылы біріктіру амалын жазыңыз. Әр пайдаланушының сессия санын есептеңіз және сессиясы жоқ пайдаланушыларды нәтиже кестесіне енгізу жолын көрсетіңіз.",
+        takeaway: "LEFT JOIN + COUNT(s.session_id) (COUNT(*) емес! Себебі COUNT(баған) NULL-ды 0 деп санайды).",
+        answerHtml: `
+          <p class="text-sm mb-2"><strong>Маңызды деталь:</strong> <code>COUNT(*)</code> қолдансақ, сессиясы жоқ адамда да 1 шығып қалады. Сондықтан <code>COUNT(s.session_id)</code> қолданамыз:</p>
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>-- SQL нұсқасы
+SELECT
+    u.user_id,
+    u.user_name,
+    COUNT(s.session_id) AS session_count
+FROM users u
+LEFT JOIN sessions s ON u.user_id = s.user_id
+GROUP BY u.user_id, u.user_name
+ORDER BY session_count DESC;</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 23,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Әр күнге белсенді пайдаланушылар санын есептеуге арналған SQL сұранысын немесе Python кодын құрастырыңыз. Сол күні кемінде бір оқиға жасаған әр пайдаланушының бір рет есептелуін қамтамасыз етіңіз.",
+        takeaway: "SQL: GROUP BY DATE(event_time), COUNT(DISTINCT user_id). Python: groupby('date')['user_id'].nunique().",
+        answerHtml: `
+          <div class="relative">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code>-- SQL (PostgreSQL / стандартты SQL)
+SELECT
+    CAST(event_time AS DATE) AS event_date,
+    COUNT(DISTINCT user_id) AS dau
+FROM events
+GROUP BY CAST(event_time AS DATE)
+ORDER BY event_date;</code></pre>
+          </div>
+        `
+      },
+      {
+        id: 24,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Қосымшаға тіркелу, өнім бетін қарау, тауарды себетке қосу және сатып алу кезеңдерінен тұратын конверсия воронкасын құрыңыз. Әр кезеңнен келесі кезеңге өту үлесін есептеу формуласын жазыңыз және пайдаланушылар ең көп шығып қалатын кезеңді анықтау тәсілін көрсетіңіз.",
+        takeaway: "Өту үлесі = (Келесі кезең / Алдыңғы кезең) × 100%. Ең үлкен шығын (Drop-off) = 100% − Өту үлесі ең жоғары қадам.",
+        answerHtml: `
+          <div class="mb-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+            <svg viewBox="0 0 600 95" class="w-full max-w-[580px] mx-auto h-auto text-xs">
+              <rect x="10" y="15" width="130" height="65" rx="8" fill="#059669" />
+              <text x="75" y="42" text-anchor="middle" fill="#fff" font-weight="bold">1. Тіркелу</text>
+              <text x="75" y="60" text-anchor="middle" fill="#d1fae5" font-size="10">100% (N₁)</text>
+              <rect x="160" y="21" width="130" height="53" rx="8" fill="#10b981" />
+              <text x="225" y="44" text-anchor="middle" fill="#fff" font-weight="bold">2. Өнім қарау</text>
+              <text x="225" y="60" text-anchor="middle" fill="#ecfdf5" font-size="10">N₂ / N₁ × 100%</text>
+              <rect x="310" y="27" width="130" height="41" rx="8" fill="#34d399" />
+              <text x="375" y="46" text-anchor="middle" fill="#064e3b" font-weight="bold">3. Себетке қосу</text>
+              <text x="375" y="60" text-anchor="middle" fill="#065f46" font-size="10">N₃ / N₂ × 100%</text>
+              <rect x="460" y="33" width="130" height="29" rx="8" fill="#6ee7b7" />
+              <text x="525" y="52" text-anchor="middle" fill="#064e3b" font-weight="bold">4. Сатып алу (N₄)</text>
+            </svg>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-sm">
+            <li><strong>Формула (қадамдық конверсия):</strong> <code>Step_CR = (Келесі кезеңдегі бірегей қолданушылар / Алдыңғы кезеңдегі бірегей қолданушылар) × 100%</code>.</li>
+            <li><strong>Шығып қалу (Drop-off) үлесі:</strong> <code>Drop_off = 100% − Step_CR</code>. Қай қадамда осы мән (немесе абсолютті жоғалған қолданушы саны) ең жоғары болса, сол кезең «тар мойын» (bottleneck) болып табылады.</li>
+          </ul>
+        `
+      },
+      {
+        id: 25,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Көпөлшемді деректерде құрылғы түрі, сессия ұзақтығы, қаралған бет саны және сатып алу сомасы арасындағы байланысты көрсету үшін екі визуализация әзірлеңіз. Әр айнымалының визуалда қалай бейнеленетінін және графиктерді бірге қолдану арқылы қандай айырмашылықтарды байқауға болатынын түсіндіріңіз.",
+        takeaway: "1-график: Scatter plot (X=ұзақтық, Y=сома, Түс=құрылғы, Өлшем=бет саны). 2-график: Құрылғы бойынша Boxplot/Bar (орташа сома мен бет саны).",
+        answerHtml: `
+          <div class="space-y-2.5 text-sm">
+            <p><strong>1-визуализация (Көпіршікті шашырау диаграммасы / Bubble Scatter Plot):</strong></p>
+            <ul class="list-disc pl-5 space-y-0.5 text-xs sm:text-sm">
+              <li><code>X осі</code> — сессия ұзақтығы; <code>Y осі</code> — сатып алу сомасы;</li>
+              <li><code>Түсі (Color/Hue)</code> — құрылғы түрі (Mobile / Desktop);</li>
+              <li><code>Нүкте өлшемі (Size)</code> — қаралған бет саны.</li>
+            </ul>
+            <p><strong>2-визуализация (Құрылғы бойынша топталған Boxplot немесе Фасеттік график):</strong> Әр құрылғы түрі үшін сатып алу сомасы мен қаралған бет санының таралуын (медиана, квартильдер) бөлек көрсетеді.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Не байқаймыз?</strong> Scatter plot ұзақтық пен сома арасындағы жалпы трендті (мыс., Desktop-та көп бет қарағандар қымбатырақ алады) көрсетсе, Boxplot әр құрылғыдағы нақты медианалық айырмашылық пен ауытқуларды (outliers) анықтайды.</p>
+          </div>
+        `
+      },
+      {
+        id: 26,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Сатып алу сомасы 5 000, 6 000, 7 000, 8 000 және 54 000 теңге болған жағдайда орташа мән мен медиананы есептеңіз. Екі нәтижені салыстырып, типтік сатып алу сомасын сипаттайтын көрсеткішті таңдаңыз.",
+        takeaway: "Орташа = 16 000 тг, Медиана = 7 000 тг. Типтік сома — Медиана (7 000 тг), өйткені 54 000 тг ауытқу (outlier).",
+        answerHtml: `
+          <div class="space-y-2 text-sm">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 font-mono text-xs sm:text-sm space-y-1">
+              <div><strong>Қатар (өсу ретімен):</strong> 5 000, 6 000, <strong>7 000</strong>, 8 000, 54 000</div>
+              <div><strong>Орташа мән (Mean):</strong> (5000 + 6000 + 7000 + 8000 + 54000) / 5 = 80 000 / 5 = <strong>16 000 теңге</strong></div>
+              <div><strong>Медиана (Median):</strong> 5 элементтің ортаңғысы (3-ші) = <strong>7 000 теңге</strong></div>
+            </div>
+            <p><strong>Қорытынды:</strong> Типтік сатып алу сомасын сипаттау үшін <strong>медиананы (7 000 тг)</strong> таңдаймыз. Себебі клиенттердің 80%-ы 5 000–8 000 тг аралығында сатып алған, ал жалғыз 54 000 тг ауытқу (outlier) орташа мәнді 16 000 тг-ге дейін жасанды түрде өсіріп жіберді.</p>
+          </div>
+        `
+      },
+      {
+        id: 27,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Қосымшаға кірудің тәуліктік саны бойынша жеті күндік жылжымалы орташа мәнді есептеу алгоритмін жазыңыз. Бастапқы қатар мен тегістелген қатарды бір графикте бейнелеу тәсілін көрсетіңіз.",
+        takeaway: "Уақыт бойынша сұрыптау → .rolling(window=7).mean() → екі сызықты бір осьте салу (бастапқы сұр/жұқа, 7-күндік қалың/ашық түс).",
+        answerHtml: `
+          <div class="relative mb-2">
+            <button type="button" class="copy-btn absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium">Көшіру</button>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># 1. Күн бойынша сұрыптау
+daily = daily.sort_values("date")
+
+# 2. 7 күндік жылжымалы орташаны (Rolling Mean) есептеу
+daily["ma_7"] = daily["visits"].rolling(window=7).mean()
+
+# 3. Екі қатарды бір графикте салу
+plt.figure(figsize=(10, 4))
+plt.plot(daily["date"], daily["visits"], alpha=0.4, label="Күндік мән (бастапқы)")
+plt.plot(daily["date"], daily["ma_7"], linewidth=2.5, color="#dc2626", label="7 күндік орташа")
+plt.title("Тәуліктік кірулер және 7 күндік жылжымалы орташа")
+plt.legend()
+plt.show()</code></pre>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Алгоритм апталық маусымдылықты (демалыс күндеріндегі секірістерді) тегістеп, таза трендті көруге мүмкіндік береді.</p>
+        `
+      },
+      {
+        id: 28,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Қосымшаны пайдалануды тоқтататын клиенттерді болжаған модель үшін (TP=30), (FP=20), (FN=10), (TN=140) мәндері берілген. Accuracy, precision және recall көрсеткіштерін есептеңіз. Қай нәтиже клиенттерді сақтап қалу науқанына жіберілетін хабарламалар тізімінің сапасын сипаттайтынын түсіндіріңіз.",
+        takeaway: "Accuracy = 85%, Precision = 60%, Recall = 75%. Хабарлама тізімінің дәлдігін/сапасын Precision сипаттайды.",
+        answerHtml: `
+          <div class="space-y-2 text-sm">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 font-mono text-xs sm:text-sm space-y-1">
+              <div><strong>Барлығы (Total):</strong> 30 + 20 + 10 + 140 = 200</div>
+              <div><strong>Accuracy:</strong> (TP + TN) / Total = (30 + 140) / 200 = 170 / 200 = <strong>0.85 (85%)</strong></div>
+              <div><strong>Precision:</strong> TP / (TP + FP) = 30 / (30 + 20) = 30 / 50 = <strong>0.60 (60%)</strong></div>
+              <div><strong>Recall:</strong> TP / (TP + FN) = 30 / (30 + 10) = 30 / 40 = <strong>0.75 (75%)</strong></div>
+            </div>
+            <p><strong>Қорытынды:</strong> Науқанға жіберілетін хабарламалар тізімінің (яғни модель «кетеді» деп белгілеген 50 адамның) сапасын <strong>Precision (60%)</strong> сипаттайды. Ол хабарлама алғандардың қанша пайызы шынымен кеткелі жатқан клиенттер екенін көрсетеді (қалған 40%-ы — жалған дабыл FP, оларға жеңілдік беру артық шығын).</p>
+          </div>
+        `
+      },
+      {
+        id: 29,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "А нұсқасында 1 000 пайдаланушының 80-і, ал B нұсқасында 1 000 пайдаланушының 100-і сатып алу жасады. Екі нұсқаның конверсиясын есептеңіз, айырманы пайыздық тармақпен және салыстырмалы өсіммен көрсетіңіз. B нұсқасын енгізу туралы шешім қабылдауға қажетті қосымша тексеруді ұсыныңыз.",
+        takeaway: "CR_A = 8%, CR_B = 10%. Айырма = +2 п.т. (пайыздық тармақ), салыстырмалы өсім = +25%. Қосымша тексеру: статистикалық мәнділік (Z-тест / p-value).",
+        answerHtml: `
+          <div class="space-y-2 text-sm">
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 font-mono text-xs sm:text-sm space-y-1">
+              <div><strong>CR(A):</strong> 80 / 1000 = <strong>8%</strong></div>
+              <div><strong>CR(B):</strong> 100 / 1000 = <strong>10%</strong></div>
+              <div><strong>Пайыздық тармақпен айырма:</strong> 10% − 8% = <strong>+2 п.т.</strong> (percentage points)</div>
+              <div><strong>Салыстырмалы өсім (Lift):</strong> (10% − 8%) / 8% × 100% = <strong>+25%</strong></div>
+            </div>
+            <p><strong>Қосымша тексеру:</strong> Нәтиже кездейсоқтық емес екеніне көз жеткізу үшін <strong>статистикалық мәнділік тестін</strong> (Z-test немесе Хи-квадрат, <code>p-value &lt; 0.05</code>) жүргізу керек. Сондай-ақ орташа чек (AOV) пен табыстың төмендеп кетпегенін және трафик топтарының (A/B) бірдей бөлінгенін тексеру қажет.</p>
+          </div>
+        `
+      },
+      {
+        id: 30,
+        block: 3,
+        blockName: "Есеп & Кейстер",
+        question: "Қосымша арқылы сатылым көлемін апта сайын болжау жүйесін жобалаңыз. Деректерді уақыт ретімен бөлу тәртібін, салыстыруға арналған базалық болжамды, бағалау көрсеткішін және болжам қатесі өскенде іске қосылатын әрекетті негіздеңіз.",
+        takeaway: "Уақыттық бөлу (Time-based split, кездейсоқ емес!) → Baseline (өткен апта / 4 апталық орташа) → Метрика (MAE/RMSE/MAPE) → Қате өссе: Alert + дерек/дрейф тексеру + қайта үйрету.",
+        answerHtml: `
+          <ul class="space-y-2 text-sm">
+            <li><strong>1. Деректерді уақыт ретімен бөлу:</strong> Уақыт қатарында кездейсоқ бөлуге (random split) болмайды (болашақтан дерек ағып кетеді — Data Leakage). Сондықтан <em>хронологиялық бөлу</em> (мыс., алғашқы 80% апта — Train, соңғы 20% апта — Test) немесе <em>Walk-Forward Cross-Validation</em> қолданылады.</li>
+            <li><strong>2. Базалық болжам (Baseline):</strong> Қарапайым <em>Naive</em> болжам (келесі апта = өткен апта сатылымы) немесе <em>Seasonal Naive</em> (былтырғы дәл сол апта / соңғы 4 аптаның орташасы). ML модель осы базадан жақсырақ болуы шарт.</li>
+            <li><strong>3. Бағалау көрсеткіші:</strong> <strong>MAE</strong> (орташа абсолютті қате — теңгемен түсіну оңай) және <strong>MAPE</strong> (пайыздық қате — бизнеске түсінікті).</li>
+            <li><strong>4. Қате өскендегі әрекет:</strong> Автоматты <em>Alert</em> жіберу → дерек көзіндегі ақау мен <em>Data Drift</em> (сұраныс/баға өзгерісі) бар-жоғын тексеру → соңғы жаңа деректермен модельді қайта үйрету (Retraining), уақытша базалық болжамға (Fallback) көшу.</li>
+          </ul>
+        `
+      }
+    ];
+
+    let progress = {};
+    let currentMode = 'study';
+    let selectedBlock = 'all';
+    let selectedStatus = 'all';
+    let searchQuery = '';
+    let expandedIds = new Set([1]);
+
+    let fcList = [...QUESTIONS];
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    let examTicket = [];
+    let examGrades = {};
+    let examTimerSec = 0;
+    let examInterval = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('da_exam_progress_v1');
+        if (saved) progress = JSON.parse(saved);
+        const theme = localStorage.getItem('da_exam_theme_v1');
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+      updateThemeIcon();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('da_exam_progress_v1', JSON.stringify(progress));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('themeIcon');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('da_exam_theme_v1', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      } catch (e) {}
+      updateThemeIcon();
+    });
+
+    function updateStats() {
+      const masteredCount = QUESTIONS.filter(q => progress[q.id] === 'mastered').length;
+      const b1 = QUESTIONS.filter(q => q.block === 1 && progress[q.id] === 'mastered').length;
+      const b2 = QUESTIONS.filter(q => q.block === 2 && progress[q.id] === 'mastered').length;
+      const b3 = QUESTIONS.filter(q => q.block === 3 && progress[q.id] === 'mastered').length;
+      const pct = Math.round((masteredCount / QUESTIONS.length) * 100);
+
+      document.getElementById('headerProgressText').textContent = `${masteredCount} / 30`;
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('statTotal').textContent = `${pct}%`;
+      document.getElementById('statBlock1').textContent = `${b1} / 10`;
+      document.getElementById('statBlock2').textContent = `${b2} / 10`;
+      document.getElementById('statBlock3').textContent = `${b3} / 10`;
+    }
+
+    function setQuestionStatus(id, status) {
+      if (progress[id] === status) {
+        delete progress[id];
+      } else {
+        progress[id] = status;
+      }
+      saveProgress();
+      renderStudyList();
+      if (currentMode === 'flashcards') renderFlashcard();
+    }
+
+    function copyText(text, btn) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(fallback);
+      } else {
+        fallback();
+      }
+      const orig = btn.textContent;
+      btn.textContent = 'Көшірілді ✓';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'mastered') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Дайын ✓</span>';
+      }
+      if (status === 'review') {
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Қайталау ↻</span>';
+      }
+      return '';
+    }
+
+    function getBlockColor(block) {
+      if (block === 1) return 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300';
+      if (block === 2) return 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300';
+      return 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300';
+    }
+
+    function renderStudyList() {
+      const container = document.getElementById('questionsContainer');
+      const qLower = searchQuery.trim().toLowerCase();
+
+      const filtered = QUESTIONS.filter(q => {
+        if (selectedBlock !== 'all' && String(q.block) !== selectedBlock) return false;
+        const st = progress[q.id] || 'unmarked';
+        if (selectedStatus !== 'all' && st !== selectedStatus) return false;
+        if (qLower) {
+          const hay = `${q.id} ${q.question} ${q.takeaway}`.toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center text-slate-500">
+            Сүзгі бойынша сұрақтар табылмады. Іздеу шарттарын өзгертіп көріңіз.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(q => {
+        const isOpen = expandedIds.has(q.id);
+        const st = progress[q.id];
+        return `
+          <article class="bg-white dark:bg-slate-900 border ${st === 'mastered' ? 'border-emerald-300 dark:border-emerald-900' : st === 'review' ? 'border-amber-300 dark:border-amber-900' : 'border-slate-200 dark:border-slate-800'} rounded-xl overflow-hidden transition-all">
+            <button type="button" data-toggle-id="${q.id}" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">#${q.id}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${getBlockColor(q.block)}">${q.blockName}</span>
+                  ${getStatusBadge(st)}
+                </div>
+                <h3 class="text-sm sm:text-base font-semibold leading-snug">${q.question}</h3>
+              </div>
+              <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-slate-400 shrink-0 mt-1"></i>
+            </button>
+
+            <div class="${isOpen ? 'block' : 'hidden'} border-t border-slate-100 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+              <div class="p-3 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                <strong>Емтихандағы негізгі түйін:</strong> ${q.takeaway}
+              </div>
+
+              <div class="text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${q.answerHtml}
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs text-slate-400">Меңгеру деңгейін белгілеңіз:</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-status-id="${q.id}" data-status-val="review" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${st === 'review' ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-amber-950'}">
+                    Қайталау керек ↻
+                  </button>
+                  <button type="button" data-status-id="${q.id}" data-status-val="mastered" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${st === 'mastered' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-950'}">
+                    Дайын ✓
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-toggle-id'));
+          if (expandedIds.has(id)) expandedIds.delete(id);
+          else expandedIds.add(id);
+          renderStudyList();
+        });
+      });
+
+      container.querySelectorAll('[data-status-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-status-id'));
+          const val = btn.getAttribute('data-status-val');
+          setQuestionStatus(id, val);
+        });
+      });
+
+      container.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.nextElementSibling.innerText;
+          copyText(code, btn);
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderStudyList();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', (e) => {
+      selectedStatus = e.target.value;
+      renderStudyList();
+    });
+
+    document.querySelectorAll('.block-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedBlock = btn.getAttribute('data-block');
+        document.querySelectorAll('.block-filter').forEach(b => {
+          b.className = b === btn
+            ? 'block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
+            : 'block-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        });
+        renderStudyList();
+      });
+    });
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      QUESTIONS.forEach(q => expandedIds.add(q.id));
+      renderStudyList();
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      expandedIds.clear();
+      renderStudyList();
+    });
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('studyView').classList.toggle('hidden', mode !== 'study');
+      document.getElementById('flashcardsView').classList.toggle('hidden', mode !== 'flashcards');
+      document.getElementById('examView').classList.toggle('hidden', mode !== 'exam');
+
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        const active = tab.getAttribute('data-mode') === mode;
+        tab.className = active
+          ? 'mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors bg-emerald-600 text-white'
+          : 'mode-tab px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+
+      if (mode === 'flashcards') {
+        applyFlashcardFilter();
+      } else if (mode === 'exam' && examTicket.length === 0) {
+        generateExamTicket();
+      }
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchMode(tab.getAttribute('data-mode')));
+    });
+
+    function applyFlashcardFilter() {
+      const f = document.getElementById('fcFilter').value;
+      if (f === 'all') fcList = [...QUESTIONS];
+      else if (f === 'review') fcList = QUESTIONS.filter(q => progress[q.id] === 'review');
+      else if (f === 'unmastered') fcList = QUESTIONS.filter(q => progress[q.id] !== 'mastered');
+      else fcList = QUESTIONS.filter(q => String(q.block) === f);
+
+      if (fcList.length === 0) {
+        fcList = [...QUESTIONS];
+        showToast('Бұл сүзгіде сұрақ жоқ, барлығы көрсетілді');
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const q = fcList[fcIndex];
+      const wrapper = document.getElementById('fcCardWrapper');
+      wrapper.classList.toggle('flashcard-flipped', fcFlipped);
+      document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcList.length}`;
+      document.getElementById('fcBadge').textContent = `Сұрақ #${q.id} • ${q.blockName}`;
+      document.getElementById('fcQuestion').textContent = q.question;
+      document.getElementById('fcAnswer').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-amber-100/70 dark:bg-amber-950/50 text-xs font-semibold text-amber-900 dark:text-amber-200 mb-2">
+          Түйін: ${q.takeaway}
+        </div>
+        ${q.answerHtml}
+      `;
+      const st = progress[q.id];
+      document.getElementById('fcStatusLabel').textContent = st === 'mastered' ? 'Дайын ✓' : st === 'review' ? 'Қайталау ↻' : 'Оқылмаған';
+    }
+
+    document.getElementById('fcCardWrapper').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      fcFlipped = !fcFlipped;
+      document.getElementById('fcCardWrapper').classList.toggle('flashcard-flipped', fcFlipped);
+    });
+
+    document.getElementById('fcFilter').addEventListener('change', applyFlashcardFilter);
+
+    document.getElementById('fcShuffleBtn').addEventListener('click', () => {
+      for (let i = fcList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcList[i], fcList[j]] = [fcList[j], fcList[i]];
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+      showToast('Карталар араластырылды');
+    });
+
+    document.getElementById('fcPrevBtn').addEventListener('click', () => {
+      fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcNextBtn').addEventListener('click', () => {
+      fcIndex = (fcIndex + 1) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcReviewBtn').addEventListener('click', () => {
+      const q = fcList[fcIndex];
+      progress[q.id] = 'review';
+      saveProgress();
+      fcIndex = (fcIndex + 1) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcMasterBtn').addEventListener('click', () => {
+      const q = fcList[fcIndex];
+      progress[q.id] = 'mastered';
+      saveProgress();
+      fcIndex = (fcIndex + 1) % fcList.length;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (currentMode !== 'flashcards') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        fcFlipped = !fcFlipped;
+        document.getElementById('fcCardWrapper').classList.toggle('flashcard-flipped', fcFlipped);
+      } else if (e.code === 'ArrowRight') {
+        fcIndex = (fcIndex + 1) % fcList.length;
+        fcFlipped = false;
+        renderFlashcard();
+      } else if (e.code === 'ArrowLeft') {
+        fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+        fcFlipped = false;
+        renderFlashcard();
+      }
+    });
+
+    function pickRandom(arr, n) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, n);
+    }
+
+    function generateExamTicket() {
+      const count = Number(document.getElementById('examCountSelect').value);
+      const b1 = QUESTIONS.filter(q => q.block === 1);
+      const b2 = QUESTIONS.filter(q => q.block === 2);
+      const b3 = QUESTIONS.filter(q => q.block === 3);
+
+      if (count === 3) {
+        examTicket = [...pickRandom(b1, 1), ...pickRandom(b2, 1), ...pickRandom(b3, 1)];
+      } else if (count === 6) {
+        examTicket = [...pickRandom(b1, 2), ...pickRandom(b2, 2), ...pickRandom(b3, 2)];
+      } else {
+        examTicket = [...pickRandom(b1, 3), ...pickRandom(b2, 4), ...pickRandom(b3, 3)];
+      }
+
+      examGrades = {};
+      examTimerSec = 0;
+      clearInterval(examInterval);
+      examInterval = setInterval(() => {
+        examTimerSec++;
+        const m = String(Math.floor(examTimerSec / 60)).padStart(2, '0');
+        const s = String(examTimerSec % 60).padStart(2, '0');
+        document.getElementById('examTimerDisplay').textContent = `${m}:${s}`;
+      }, 1000);
+
+      renderExamTicket();
+    }
+
+    function renderExamTicket() {
+      const container = document.getElementById('examQuestionsContainer');
+      const gradedCount = Object.keys(examGrades).length;
+      const correctCount = Object.values(examGrades).filter(v => v === 'full').length;
+      document.getElementById('examScoreBadge').textContent = `Бағаланған: ${gradedCount} / ${examTicket.length} (Толық: ${correctCount})`;
+
+      container.innerHTML = examTicket.map((q, idx) => {
+        const grade = examGrades[q.id];
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Билет сұрағы ${idx + 1} (#${q.id} • ${q.blockName})</span>
+              ${grade ? `<span class="text-xs font-bold ${grade === 'full' ? 'text-emerald-600' : 'text-amber-600'}">${grade === 'full' ? 'Толық білдім ✓' : 'Қайталау керек ↻'}</span>` : ''}
+            </div>
+            <h3 class="text-base font-bold">${q.question}</h3>
+            <textarea rows="3" placeholder="Ойыңызды, формуланы немесе Python/SQL кодыңызды осында жазып жаттығыңыз..." class="w-full p-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" data-reveal-id="${q.id}" class="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Жауапты тексеру
+              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" data-grade-id="${q.id}" data-grade-val="need_review" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${grade === 'need_review' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'}">Қиналдым ↻</button>
+                <button type="button" data-grade-id="${q.id}" data-grade-val="full" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${grade === 'full' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'}">Толық білдім ✓</button>
+              </div>
+            </div>
+
+            <div id="examAns_${q.id}" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-sm">
+              <div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-xs font-semibold text-amber-900 dark:text-amber-200">Түйін: ${q.takeaway}</div>
+              ${q.answerHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-reveal-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-reveal-id');
+          document.getElementById(`examAns_${id}`).classList.toggle('hidden');
+        });
+      });
+
+      container.querySelectorAll('[data-grade-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-grade-id'));
+          const val = btn.getAttribute('data-grade-val');
+          examGrades[id] = val;
+          progress[id] = val === 'full' ? 'mastered' : 'review';
+          saveProgress();
+          renderExamTicket();
+          document.getElementById(`examAns_${id}`).classList.remove('hidden');
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('generateTicketBtn').addEventListener('click', generateExamTicket);
+    document.getElementById('examCountSelect').addEventListener('change', generateExamTicket);
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      progress = {};
+      saveProgress();
+      renderStudyList();
+      document.getElementById('confirmModal').classList.add('hidden');
+      showToast('Прогресс нөлденді');
+    });
+
+    loadState();
+    updateStats();
+    renderStudyList();
+  </script>
+</body>
+</html>
