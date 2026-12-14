@@ -1,4 +1,4 @@
-/* NESIP v1.0.0 frontend */
+/* NESIP v1.0.0 frontend — Server + GitHub Pages Local Backend */
 const TOKEN_KEY = 'nesip_token_v1';
 
 const INCOME_CATS = [
@@ -70,6 +70,7 @@ const state = {
   token: null,
   user: null,
   vault: null,
+  backendMode: 'local',
   ui: {
     txType: 'expense',
     learnTab: 'videos',
@@ -79,7 +80,6 @@ const state = {
 };
 
 let authMode = 'login';
-
 const $ = id => document.getElementById(id);
 
 function fmt(n) {
@@ -107,25 +107,242 @@ function escapeHtml(s) {
 
 function showToast(msg) {
   const t = $('toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(window.__toastTimer);
   window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
 }
 
-async function api(path, opts = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
-  if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
-  let res;
-  try {
-    res = await fetch(path, { ...opts, headers });
-  } catch {
-    throw new Error('Серверге қосылу мүмкін болмады. node server.js іске қосылғанын тексеріңіз.');
+/* ===== LOCAL STORAGE BACKEND FOR GITHUB PAGES ===== */
+const LOCAL_USERS_KEY = 'nesip_local_users_v1';
+const LOCAL_VAULT_PREFIX = 'nesip_local_vault_';
+
+function getLocalUsers() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch { return {}; }
+}
+function saveLocalUsers(u) {
+  localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(u));
+}
+function getLocalVault(email) {
+  try { return JSON.parse(localStorage.getItem(LOCAL_VAULT_PREFIX + email) || 'null'); } catch { return null; }
+}
+function saveLocalVault(email, data) {
+  localStorage.setItem(LOCAL_VAULT_PREFIX + email, JSON.stringify(data));
+}
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function publicUser(u) {
+  if (!u) return null;
+  return {
+    email: u.email,
+    name: u.name,
+    currency: u.currency || '₸',
+    aiName: u.aiName || 'Ақылбек',
+    aiNamed: !!u.aiNamed,
+    aiProvider: u.aiProvider || 'pollinations',
+    aiKey: u.aiKey || '',
+    welcomeAnim: u.welcomeAnim !== false,
+    lang: u.lang || 'kk',
+    avatar: u.avatar || null,
+    createdAt: u.createdAt
+  };
+}
+
+function localSmartAnswer(user, vault, question) {
+  const txs = (vault && vault.transactions) || [];
+  const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const balance = Number(vault?.balanceBase || 0) + income - expense;
+  const q = String(question || '').toLowerCase();
+  const cur = user.currency || '₸';
+  const f = n => cur + Math.round(n).toLocaleString('ru-RU');
+
+  if (q.includes('50/30') || q.includes('бюджет')) {
+    return `${user.name}, табысыңыз ${f(income)} болса 50/30/20 бойынша:\n• 50% міндетті: ${f(income * 0.5)}\n• 30% қалаулар: ${f(income * 0.3)}\n• 20% жинақ: ${f(income * 0.2)}\nҚазіргі шығыныңыз ${f(expense)}.`;
   }
-  let data = null;
-  try { data = await res.json(); } catch {}
-  if (!res.ok) throw new Error((data && data.error) || ('Қате ' + res.status));
-  return data;
+  if (q.includes('қарыз') || q.includes('бөліп')) {
+    return `${user.name}, қарыздан шығу үшін ең кішкентай қарызды бірінші жауып, босаған айлық төлемді келесі қарызға бағыттаңыз. Қазіргі балансыңыз ${f(balance)}.`;
+  }
+  if (q.includes('үнем') || q.includes('7 күн')) {
+    return `7 күндік жоспар:\n1. Барлық ұсақ шығынды жазыңыз.\n2. Ең үлкен санатқа лимит қойыңыз.\n3. Сыртқы тамақты 30% азайтыңыз.\n4. Қажетсіз жазылымдарды өшіріңіз.\n5. Үнемді қорға аударыңыз.`;
+  }
+  if (q.includes('зекет') || q.includes('садақа')) {
+    const reserve = (vault?.goals || []).reduce((s, g) => s + Number(g.current || 0), 0);
+    return `Жинақ қорыңыз (${f(reserve)}) бойынша жылдық зекет ≈ 2.5% = ${f(reserve * 0.025)}. Садақаны тұрақты беру берекені арттырады.`;
+  }
+  return `${user.name}, таза балансыңыз ${f(balance)}. Кіріс ${f(income)}, шығыс ${f(expense)}. 50/30/20 ережесі бойынша табыстың 20%-ын жинаққа бөлуге тырысыңыз.`;
+}
+
+async function fetchDirectAI(user, vault, question) {
+  const txs = (vault && vault.transactions) || [];
+  const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const balance = Number(vault?.balanceBase || 0) + income - expense;
+  const system = `Сен "${user.aiName || 'Ақылбек'}" есімді қазақша сөйлейтін жеке қаржылық сауаттылық және ырыс-несібе кеңесшісісің. Пайдаланушы: ${user.name}. Баланс: ${balance}₸, кіріс: ${income}₸, шығыс: ${expense}₸. Қысқа, жылы, нақты қазақша жауап бер.`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    const r = await fetch('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: 'openai',
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: question }
+        ],
+        temperature: 0.6
+      })
+    });
+    clearTimeout(timer);
+    if (r.ok) {
+      const d = await r.json();
+      const txt = d?.choices?.[0]?.message?.content;
+      if (txt && txt.trim()) return txt.trim();
+    }
+  } catch {}
+
+  return localSmartAnswer(user, vault, question);
+}
+
+async function localApi(path, method, body) {
+  const tokenRaw = state.token || '';
+  const tokenEmail = tokenRaw.startsWith('local:') ? tokenRaw.slice(6).toLowerCase() : '';
+  const users = getLocalUsers();
+  const currentUser = tokenEmail ? users[tokenEmail] : null;
+
+  if (path === '/api/auth/register' && method === 'POST') {
+    const email = String(body.email || '').toLowerCase().trim();
+    const password = String(body.password || '');
+    const name = String(body.name || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email дұрыс емес');
+    if (password.length < 6) throw new Error('Құпия сөз кемінде 6 таңба болсын');
+    if (!name) throw new Error('Атыңызды жазыңыз');
+    if (users[email]) throw new Error('Бұл email тіркелген. Кіру қойындысын басыңыз.');
+
+    const salt = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    const passHash = await sha256Hex(salt + ':' + password);
+    users[email] = {
+      email, name, salt, passHash,
+      createdAt: new Date().toISOString(),
+      currency: '₸', aiName: 'Ақылбек', aiNamed: false,
+      aiProvider: 'pollinations', aiKey: '', welcomeAnim: true, lang: 'kk', avatar: null
+    };
+    saveLocalUsers(users);
+    return { ok: true, token: 'local:' + email, user: publicUser(users[email]), vault: null };
+  }
+
+  if (path === '/api/auth/login' && method === 'POST') {
+    const email = String(body.email || '').toLowerCase().trim();
+    const password = String(body.password || '');
+    const u = users[email];
+    if (!u) throw new Error('Email немесе құпия сөз қате');
+    const h = await sha256Hex((u.salt || '') + ':' + password);
+    if (h !== u.passHash) throw new Error('Email немесе құпия сөз қате');
+    return { ok: true, token: 'local:' + email, user: publicUser(u), vault: getLocalVault(email) };
+  }
+
+  if (path === '/api/auth/me' && method === 'GET') {
+    if (!currentUser) throw new Error('Сессия мерзімі өтті. Қайта кіріңіз.');
+    return { user: publicUser(currentUser), vault: getLocalVault(currentUser.email) };
+  }
+
+  if (path === '/api/auth/change-password' && method === 'POST') {
+    if (!currentUser) throw new Error('Авторизация қажет');
+    const curHash = await sha256Hex((currentUser.salt || '') + ':' + String(body.currentPassword || ''));
+    if (curHash !== currentUser.passHash) throw new Error('Ағымдағы құпия сөз қате');
+    const nw = String(body.newPassword || '');
+    if (nw.length < 6) throw new Error('Жаңа құпия сөз кемінде 6 таңба болуы керек');
+    currentUser.salt = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    currentUser.passHash = await sha256Hex(currentUser.salt + ':' + nw);
+    users[currentUser.email] = currentUser;
+    saveLocalUsers(users);
+    return { ok: true };
+  }
+
+  if (path === '/api/profile' && method === 'POST') {
+    if (!currentUser) throw new Error('Авторизация қажет');
+    const allowed = ['name', 'currency', 'aiName', 'aiNamed', 'aiProvider', 'aiKey', 'welcomeAnim', 'lang', 'avatar'];
+    allowed.forEach(k => {
+      if (body[k] !== undefined) {
+        if (k === 'name') {
+          const v = String(body[k]).trim();
+          if (v) currentUser.name = v;
+        } else if (k === 'welcomeAnim' || k === 'aiNamed') {
+          currentUser[k] = !!body[k];
+        } else {
+          currentUser[k] = body[k];
+        }
+      }
+    });
+    users[currentUser.email] = currentUser;
+    saveLocalUsers(users);
+    return { ok: true, user: publicUser(currentUser) };
+  }
+
+  if (path === '/api/vault' && method === 'GET') {
+    if (!currentUser) throw new Error('Авторизация қажет');
+    return { data: getLocalVault(currentUser.email) };
+  }
+
+  if (path === '/api/vault' && method === 'POST') {
+    if (!currentUser) throw new Error('Авторизация қажет');
+    saveLocalVault(currentUser.email, body.data || {});
+    return { ok: true, syncedAt: new Date().toISOString() };
+  }
+
+  if (path === '/api/ai/chat' && method === 'POST') {
+    if (!currentUser) throw new Error('Авторизация қажет');
+    const vault = getLocalVault(currentUser.email);
+    const reply = await fetchDirectAI(currentUser, vault, String(body.question || ''));
+    return { reply };
+  }
+
+  throw new Error('API endpoint табылмады');
+}
+
+async function api(path, opts = {}) {
+  const method = (opts.method || 'GET').toUpperCase();
+  let body = {};
+  if (opts.body) {
+    try { body = JSON.parse(opts.body); } catch {}
+  }
+
+  if (state.backendMode === 'server') {
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    try {
+      const res = await fetch(path, { ...opts, headers });
+      let data = null;
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 405) {
+          state.backendMode = 'local';
+          setSyncPill('GitHub Pages • Жергілікті сақтау');
+          return localApi(path, method, body);
+        }
+        throw new Error((data && data.error) || ('Қате ' + res.status));
+      }
+      return data;
+    } catch (err) {
+      if (err && err.name === 'TypeError') {
+        state.backendMode = 'local';
+        setSyncPill('GitHub Pages • Жергілікті сақтау');
+        return localApi(path, method, body);
+      }
+      throw err;
+    }
+  }
+
+  return localApi(path, method, body);
 }
 
 function mergeVault(v) {
@@ -158,17 +375,17 @@ function saveVault(immediate = false) {
   const doSave = async () => {
     try {
       await api('/api/vault', { method: 'POST', body: JSON.stringify({ data: state.vault }) });
-      setSyncPill('Backend v1.0.0 • Синхрондалды');
-    } catch (e) {
+      setSyncPill(state.backendMode === 'local' ? 'GitHub Pages • Жергілікті сақтау' : 'Backend v1.0.0 • Синхрондалды');
+    } catch {
       setSyncPill('Синхрондау қатесі', true);
     }
   };
   if (immediate) return doSave();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(doSave, 120);
+  saveTimer = setTimeout(doSave, 100);
 }
 
-/* AUTH */
+/* AUTH UI */
 function switchAuthTab(mode) {
   authMode = mode;
   $('tab-login').classList.toggle('active', mode === 'login');
@@ -485,8 +702,9 @@ function renderSettings() {
   $('set-ai-provider').value = state.user.aiProvider || 'pollinations';
   $('set-ai-key').value = state.user.aiKey || '';
   $('set-welcome-anim').checked = !!state.user.welcomeAnim;
-  $('backend-info-text').textContent =
-    `Server JSON DB + scrypt + ${state.user.aiProvider === 'pollinations' ? 'Pollinations Free AI' : state.user.aiProvider} белсенді`;
+  $('backend-info-text').textContent = state.backendMode === 'local'
+    ? 'GitHub Pages режимі: деректер осы браузерде (localStorage) сақталады'
+    : 'Server JSON DB + scrypt + AI прокси белсенді';
   renderAvatarEls();
 }
 
@@ -1122,7 +1340,7 @@ async function sendAIMessage(q) {
     });
     reply = (d && d.reply) || '';
   } catch (err) {
-    reply = 'Кешіріңіз, ЖИ серверіне қосылу мүмкін болмады. ' + err.message;
+    reply = 'Кешіріңіз, жауап алу мүмкін болмады. ' + err.message;
   }
 
   const tBubble = $('ai-typing-bubble');
@@ -1275,14 +1493,14 @@ function renderAll() {
   renderCards();
   renderAI();
   renderLearn();
-  if ($('view-settings').classList.contains('active')) renderSettings();
+  if ($('view-settings') && $('view-settings').classList.contains('active')) renderSettings();
 }
 
 /* BOOT */
 async function boot() {
   setTxType('expense');
-  $('tx-date').value = new Date().toISOString().split('T')[0];
-  $('debt-date').value = isoPlusDays(7);
+  if ($('tx-date')) $('tx-date').value = new Date().toISOString().split('T')[0];
+  if ($('debt-date')) $('debt-date').value = isoPlusDays(7);
 
   const vp = $('video-player');
   if (vp) {
@@ -1292,6 +1510,30 @@ async function boot() {
     vp.addEventListener('loadeddata', () => {
       $('video-error').hidden = true;
     });
+  }
+
+  // Detect whether Node server backend exists; otherwise use local browser storage
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 900);
+    const r = await fetch('/api/health', { signal: controller.signal });
+    clearTimeout(timer);
+    if (r.ok) {
+      const d = await r.json().catch(() => ({}));
+      if (d && d.status === 'ok') {
+        state.backendMode = 'server';
+        setSyncPill(`Backend v${d.version || '1.0.0'} • Дайын`);
+      } else {
+        state.backendMode = 'local';
+        setSyncPill('GitHub Pages • Жергілікті сақтау');
+      }
+    } else {
+      state.backendMode = 'local';
+      setSyncPill('GitHub Pages • Жергілікті сақтау');
+    }
+  } catch {
+    state.backendMode = 'local';
+    setSyncPill('GitHub Pages • Жергілікті сақтау');
   }
 
   const saved = localStorage.getItem(TOKEN_KEY);
@@ -1309,7 +1551,6 @@ async function boot() {
     showShell();
     renderAll();
     maybeOnboard();
-    setSyncPill('Backend v1.0.0 • Синхрондалды');
   } catch (e) {
     localStorage.removeItem(TOKEN_KEY);
     state.token = null;
@@ -1318,145 +1559,3 @@ async function boot() {
 }
 
 window.addEventListener('DOMContentLoaded', boot);
-// === GITHUB PAGES / СТАТИКАЛЫҚ ХОСТИНГ РЕЖИМІ ===
-(function setupStaticFallback() {
-  const isStaticHost = location.hostname.endsWith('github.io') || location.protocol === 'file:';
-  if (!isStaticHost) return;
-
-  const USERS_KEY = 'nesip_static_users_v1';
-  const VAULT_PREFIX = 'nesip_static_vault_';
-
-  const getUsers = () => {
-    try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch { return {}; }
-  };
-  const setUsers = u => localStorage.setItem(USERS_KEY, JSON.stringify(u));
-
-  const getVault = email => {
-    try { return JSON.parse(localStorage.getItem(VAULT_PREFIX + email) || 'null'); } catch { return null; }
-  };
-  const setVault = (email, data) => localStorage.setItem(VAULT_PREFIX + email, JSON.stringify(data));
-
-  const pubUser = u => u ? ({
-    email: u.email, name: u.name, currency: u.currency || '₸',
-    aiName: u.aiName || 'Ақылбек', aiNamed: !!u.aiNamed,
-    aiProvider: u.aiProvider || 'pollinations', aiKey: u.aiKey || '',
-    welcomeAnim: u.welcomeAnim !== false, lang: u.lang || 'kk', avatar: u.avatar || null
-  }) : null;
-
-  function makeUser(email, name, password) {
-    return {
-      email, name: (name || email.split('@')[0] || 'Қолданушы').trim(),
-      password: String(password),
-      createdAt: new Date().toISOString(),
-      currency: '₸', aiName: 'Ақылбек', aiNamed: false,
-      aiProvider: 'pollinations', aiKey: '', welcomeAnim: true, lang: 'kk', avatar: null
-    };
-  }
-
-  async function staticAI(user, vault, question) {
-    const txs = (vault && vault.transactions) || [];
-    const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-    const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-    const balance = Number(vault?.balanceBase || 0) + income - expense;
-    const system = `Сен "${user.aiName || 'Ақылбек'}" есімді қазақша сөйлейтін жеке қаржылық кеңесшісің. Пайдаланушы: ${user.name}. Баланс: ${balance}₸, кіріс: ${income}₸, шығыс: ${expense}₸. Қысқа, нақты, қазақша жауап бер.`;
-
-    try {
-      const r = await fetch('https://text.pollinations.ai/openai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'openai',
-          messages: [
-            { role: 'system', content: system },
-            { role: 'user', content: question }
-          ]
-        })
-      });
-      if (r.ok) {
-        const d = await r.json();
-        const txt = d?.choices?.[0]?.message?.content;
-        if (txt && txt.trim()) return txt.trim();
-      }
-    } catch {}
-
-    return `${user.name}, таза балансыңыз ${Math.round(balance).toLocaleString('ru-RU')}₸. Кіріс ${Math.round(income).toLocaleString('ru-RU')}₸, шығыс ${Math.round(expense).toLocaleString('ru-RU')}₸. 50/30/20 ережесі бойынша табыстың 20%-ын жинаққа бөлуге тырысыңыз.`;
-  }
-
-  api = async function (path, opts = {}) {
-    const method = (opts.method || 'GET').toUpperCase();
-    let body = {};
-    try { body = opts.body ? JSON.parse(opts.body) : {}; } catch {}
-
-    const token = (state.token || '').replace(/^static:/, '');
-    const users = getUsers();
-    const user = token ? users[token] : null;
-
-    if (path === '/api/auth/register' && method === 'POST') {
-      const email = String(body.email || '').toLowerCase().trim();
-      const password = String(body.password || '');
-      const name = String(body.name || '').trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email дұрыс емес');
-      if (password.length < 6) throw new Error('Құпия сөз кемінде 6 таңба болсын');
-      if (!name) throw new Error('Атыңызды жазыңыз');
-      if (users[email]) throw new Error('Бұл email тіркелген. Кіру қойындысын басыңыз.');
-      users[email] = makeUser(email, name, password);
-      setUsers(users);
-      return { ok: true, token: 'static:' + email, user: pubUser(users[email]), vault: null };
-    }
-
-    if (path === '/api/auth/login' && method === 'POST') {
-      const email = String(body.email || '').toLowerCase().trim();
-      const password = String(body.password || '');
-      const u = users[email];
-      if (!u || u.password !== password) throw new Error('Email немесе құпия сөз қате');
-      return { ok: true, token: 'static:' + email, user: pubUser(u), vault: getVault(email) };
-    }
-
-    if (path === '/api/auth/me' && method === 'GET') {
-      if (!user) throw new Error('Сессия мерзімі өтті');
-      return { user: pubUser(user), vault: getVault(user.email) };
-    }
-
-    if (path === '/api/auth/change-password' && method === 'POST') {
-      if (!user) throw new Error('Авторизация қажет');
-      if (user.password !== body.currentPassword) throw new Error('Ағымдағы құпия сөз қате');
-      if (!body.newPassword || body.newPassword.length < 6) throw new Error('Жаңа құпия сөз кемінде 6 таңба болсын');
-      user.password = body.newPassword;
-      users[user.email] = user;
-      setUsers(users);
-      return { ok: true };
-    }
-
-    if (path === '/api/profile' && method === 'POST') {
-      if (!user) throw new Error('Авторизация қажет');
-      const allowed = ['name', 'currency', 'aiName', 'aiNamed', 'aiProvider', 'aiKey', 'welcomeAnim', 'lang', 'avatar'];
-      allowed.forEach(k => {
-        if (body[k] !== undefined) user[k] = body[k];
-      });
-      users[user.email] = user;
-      setUsers(users);
-      return { ok: true, user: pubUser(user) };
-    }
-
-    if (path === '/api/vault' && method === 'GET') {
-      if (!user) throw new Error('Авторизация қажет');
-      return { data: getVault(user.email) };
-    }
-
-    if (path === '/api/vault' && method === 'POST') {
-      if (!user) throw new Error('Авторизация қажет');
-      setVault(user.email, body.data || {});
-      return { ok: true, syncedAt: new Date().toISOString() };
-    }
-
-    if (path === '/api/ai/chat' && method === 'POST') {
-      if (!user) throw new Error('Авторизация қажет');
-      const reply = await staticAI(user, getVault(user.email), String(body.question || ''));
-      return { reply };
-    }
-
-    throw new Error('API endpoint табылмады');
-  };
-
-  setTimeout(() => setSyncPill('GitHub Pages • Статикалық режим'), 300);
-})();
