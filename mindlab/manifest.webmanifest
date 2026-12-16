@@ -1,0 +1,13 @@
+{
+  "name": "MindLab — Data Mining Exam",
+  "short_name": "MindLab",
+  "description": "Деректерді интеллектуалды талдау емтиханына дайындық",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d19",
+  "theme_color": "#090d19",
+  "lang": "kk",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

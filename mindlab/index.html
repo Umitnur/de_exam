@@ -1,1 +1,156 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d19">
+  <meta name="description" content="Деректерді интеллектуалды талдау емтиханына арналған интерактивті оқу платформасы. 60 сұрақ, карточкалар, тест және қайталау.">
+  <title>MindLab — Емтиханға дайындық</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
 
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Негізгі навигация">
+      <a class="brand" href="#home" aria-label="MindLab басты бет">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>mind<span>lab</span></strong><small>DATA MINING · EXAM MODE</small></span>
+      </a>
+
+      <div class="sidebar-label">ЖҰМЫС АЙМАҒЫ</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">◈</span><span>Басты бет</span><kbd>01</kbd></button>
+        <button class="nav-item" data-view="study"><span class="nav-icon">▤</span><span>Оқу карталары</span><kbd>02</kbd></button>
+        <button class="nav-item" data-view="quiz"><span class="nav-icon">✳</span><span>Өзіңді тексер</span><kbd>03</kbd></button>
+        <button class="nav-item" data-view="review"><span class="nav-icon">↻</span><span>Қайталау</span><kbd>04</kbd></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="mini-progress-card">
+          <div class="mini-progress-top"><span>Жалпы дайындық</span><strong id="side-percent">0%</strong></div>
+          <div class="progress-track"><span id="side-progress"></span></div>
+          <small id="side-progress-note">60 сұрақтың 0-і бекітілді</small>
+        </div>
+        <div class="sidebar-foot"><span class="online-dot"></span> Офлайн жұмыс істеуге дайын</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>ОҚУ ПЛАТФОРМАСЫ</span><i>/</i><strong id="page-label">Басты бет</strong></div>
+        <div class="top-actions">
+          <div class="streak-pill"><span>✦</span><strong id="top-xp">0 XP</strong></div>
+          <button class="avatar" id="reset-progress" title="Прогресті тазалау" aria-label="Прогресті тазалау">U</button>
+        </div>
+      </header>
+
+      <section id="view-home" class="view active">
+        <div class="hero-panel">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> СЕНІҢ ЖЕКЕ ЕМТИХАН ЛАБОРАТОРИЯҢ</div>
+            <h1>Жай жаттама.<br><em>Түсініп ал.</em></h1>
+            <p>60 сұрақ. Бір жүйе. Нақты нәтиже. Ақпаратты есте сақтап қана қоймай, оны өз сөзіңмен түсіндіре алатын деңгейге жет.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="hero-continue">Оқуды жалғастыру <span>↗</span></button>
+              <button class="btn btn-ghost" id="hero-quiz">Жылдам тест <span>✳</span></button>
+            </div>
+            <div class="hero-note"><span class="note-line"></span><span>Бір қадам. Бір сұрақ. Бір жеңіс.</span></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+            <div class="art-core"><span>DM</span><small>60</small></div>
+            <div class="art-node node-a">01</div><div class="art-node node-b">AI</div><div class="art-node node-c">Σ</div>
+            <div class="art-caption">KNOWLEDGE<br>IN MOTION</div>
+          </div>
+          <div class="hero-index">MINDLAB / 2026</div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon violet">◎</div><div><span>Бекітілген</span><strong id="stat-mastered">0<span>/60</span></strong><small>жақсы меңгерілген сұрақ</small></div><b class="stat-corner">01</b></article>
+          <article class="stat-card"><div class="stat-icon aqua">↻</div><div><span>Қайталау керек</span><strong id="stat-review">60</strong><small>қайта қарап шығатын тақырып</small></div><b class="stat-corner">02</b></article>
+          <article class="stat-card"><div class="stat-icon amber">✳</div><div><span>Тест нәтижесі</span><strong id="stat-accuracy">—</strong><small id="stat-quiz-note">әзірге тест тапсырылмады</small></div><b class="stat-corner">03</b></article>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow muted">ОҚУ ЖОЛЫ</div><h2>Үш кезеңмен дайындал</h2></div><span class="heading-aside">01 — 03 / LEARNING PATH</span></div>
+        <div class="path-grid">
+          <button class="path-card theory" data-category="Теория">
+            <div class="path-top"><span class="path-number">01</span><span class="path-symbol">◉</span></div>
+            <div class="path-kicker">БАЗАНЫ ҚАЛЫПТАСТЫРУ</div><h3>Теория</h3><p>Негізгі ұғымдар мен алгоритмдердің мағынасы.</p>
+            <div class="path-bottom"><span>01–20 сұрақ</span><span class="path-arrow">↗</span></div>
+          </button>
+          <button class="path-card compare" data-category="Талдау">
+            <div class="path-top"><span class="path-number">02</span><span class="path-symbol">⌁</span></div>
+            <div class="path-kicker">АЙЫРМАШЫЛЫҚТЫ ТҮСІНУ</div><h3>Талдау</h3><p>Әдістерді салыстыр, артықшылықтарын ажырат.</p>
+            <div class="path-bottom"><span>21–40 сұрақ</span><span class="path-arrow">↗</span></div>
+          </button>
+          <button class="path-card practice" data-category="Практика">
+            <div class="path-top"><span class="path-number">03</span><span class="path-symbol">∑</span></div>
+            <div class="path-kicker">БІЛІМДІ ҚОЛДАНУ</div><h3>Практика</h3><p>Формула, есептеу, қадамдық шешім.</p>
+            <div class="path-bottom"><span>41–60 сұрақ</span><span class="path-arrow">↗</span></div>
+          </button>
+        </div>
+
+        <div class="bottom-grid">
+          <article class="focus-card">
+            <div class="focus-head"><div><div class="eyebrow muted">БҮГІНГІ МАҚСАТ</div><h3>Кішкентай қадам — үлкен прогресс.</h3></div><span class="focus-star">✦</span></div>
+            <p>Бүгін кемінде 5 сұрақты оқып, өз сөзіңмен айтып көр. Дайын жауапты ашпай тұрып еске түсіру — ең маңызды бөлік.</p>
+            <div class="daily-row"><span>5 сұрақтық мини-миссия</span><strong id="daily-count">0 / 5</strong></div>
+            <div class="progress-track daily-track"><span id="daily-progress"></span></div>
+          </article>
+          <article class="method-card"><div class="eyebrow muted">ҚАЛАЙ ОҚУ КЕРЕК?</div><h3>Белсенді еске түсіру</h3><div class="method-step"><b>01</b><span>Сұрақты оқы да, жауапты жап.</span></div><div class="method-step"><b>02</b><span>Өз ойыңмен айтып немесе жазып көр.</span></div><div class="method-step"><b>03</b><span>Жауапты ашып, ұмытқан жеріңді белгіле.</span></div></article>
+        </div>
+        <footer class="page-footer"><span>MINDLAB © 2026</span><span>БІЛІМ — ҚАЙТАЛАУ АРҚЫЛЫ БЕКИДІ.</span></footer>
+      </section>
+
+      <section id="view-study" class="view">
+        <div class="view-intro"><div><div class="eyebrow muted">STUDY MODE / 60 CARDS</div><h1>Оқу <em>карталары</em></h1><p>Алдымен ойлан. Сосын жауапты аш. Әр картаны меңгергеніңе қарай белгіле.</p></div><div class="intro-count"><strong id="study-count">60</strong><span>СҰРАҚ</span></div></div>
+        <div class="study-layout">
+          <aside class="question-sidebar">
+            <div class="search-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="Сұрақты іздеу..." autocomplete="off"><kbd>/</kbd></div>
+            <div class="filter-label">БӨЛІМДЕР</div>
+            <div class="filter-list">
+              <button class="filter-btn active" data-filter="Барлығы"><span>Барлық сұрақ</span><b id="count-all">60</b></button>
+              <button class="filter-btn" data-filter="Теория"><span>01 · Теория</span><b>20</b></button>
+              <button class="filter-btn" data-filter="Талдау"><span>02 · Талдау</span><b>20</b></button>
+              <button class="filter-btn" data-filter="Практика"><span>03 · Практика</span><b>20</b></button>
+            </div>
+            <div class="list-divider"></div>
+            <div class="filter-label">ТАҢДАЛҒАН КАРТА</div>
+            <div id="question-list" class="question-list"></div>
+          </aside>
+          <div id="study-panel" class="study-panel"></div>
+        </div>
+        <footer class="page-footer"><span>MINDLAB © 2026</span><span>ӘР СҰРАҚ — ЖАҢА ДЕҢГЕЙ.</span></footer>
+      </section>
+
+      <section id="view-quiz" class="view">
+        <div class="view-intro"><div><div class="eyebrow muted">CHALLENGE MODE / ACTIVE RECALL</div><h1>Өзіңді <em>тексер</em></h1><p>Тірек ойды оқы да, оның қай сұраққа қатысты екенін тап. 10 тапсырма — бір раунд.</p></div><div class="quiz-badge">✳ <span>QUIZ ARENA</span></div></div>
+        <div id="quiz-panel" class="quiz-panel"></div>
+        <footer class="page-footer"><span>MINDLAB © 2026</span><span>ҚАТЕ — ҮЙРЕНУДІҢ БІР БӨЛІГІ.</span></footer>
+      </section>
+
+      <section id="view-review" class="view">
+        <div class="view-intro"><div><div class="eyebrow muted">RECALL / SPACED REPETITION</div><h1>Қайта <em>қайталау</em></h1><p>Әлі бекітілмеген немесе қайта қарауға белгілеген сұрақтарың осында жиналады.</p></div><div class="intro-count review-count"><strong id="review-total">60</strong><span>КАРТА</span></div></div>
+        <div class="review-toolbar"><div><strong>Қайталау тізімі</strong><span id="review-subtitle">Бекітілмеген сұрақтар</span></div><button class="btn btn-small btn-ghost" id="start-review">Бәрін оқу ↗</button></div>
+        <div id="review-grid" class="review-grid"></div>
+        <footer class="page-footer"><span>MINDLAB © 2026</span><span>ҚАЙТАЛАУ — ЖАДТЫҢ ЖАТТЫҒУЫ.</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Төменгі навигация">
+    <button class="active" data-view="home"><span>◈</span><small>Басты</small></button>
+    <button data-view="study"><span>▤</span><small>Оқу</small></button>
+    <button data-view="quiz"><span>✳</span><small>Тест</small></button>
+    <button data-view="review"><span>↻</span><small>Қайталау</small></button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
