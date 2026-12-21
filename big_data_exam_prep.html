@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#111b35" />
+<title>Үлкен деректерді модельдеу · Емтиханға дайындық</title>
+<style>
+:root{
+  --navy:#111b35;--navy2:#1a294b;--ink:#17233d;--muted:#6e7890;--line:#e5eaf2;
+  --paper:#ffffff;--bg:#f3f6fb;--teal:#18a999;--teal2:#e4f7f3;--blue:#5575e8;
+  --blue2:#edf1ff;--amber:#e9a23b;--amber2:#fff5e5;--rose:#d96d7b;--shadow:0 12px 36px rgba(20,35,65,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.6}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:292px minmax(0,1fr)}
+aside{background:var(--navy);color:#fff;padding:27px 18px 24px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 24px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#31c6b1,#5575e8);display:grid;place-items:center;font-size:21px;font-weight:800;box-shadow:0 8px 22px rgba(24,169,153,.24)}
+.brand h1{font-size:15px;line-height:1.3;margin:0;font-weight:750;letter-spacing:.01em}.brand small{display:block;color:#aab5cd;font-size:11px;margin-top:4px;font-weight:500}
+.side-label{padding:22px 10px 9px;color:#8f9bb6;text-transform:uppercase;letter-spacing:.12em;font-weight:750;font-size:10px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{border:0;background:transparent;color:#cbd4e6;text-align:left;border-radius:11px;padding:10px 11px;display:flex;align-items:center;gap:10px;font-size:12.5px;transition:.18s}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}.nav button.active{background:rgba(24,169,153,.18);color:#fff;box-shadow:inset 3px 0 var(--teal)}
+.nav .num{width:23px;height:23px;border-radius:8px;background:rgba(255,255,255,.09);display:grid;place-items:center;font-size:10px;color:#aebbd2;flex:0 0 auto}
+.nav button.active .num{background:var(--teal);color:#082b2a}
+.nav .nav-title{flex:1}.nav .nav-count{font-size:10px;color:#8290ad}
+.side-foot{margin:25px 7px 0;padding:15px 12px;border-radius:14px;background:rgba(255,255,255,.06);color:#aeb9d0;font-size:11px;line-height:1.55}
+.side-foot strong{display:block;color:#fff;font-size:12px;margin-bottom:4px}
+main{min-width:0;padding:30px clamp(18px,4vw,56px) 60px;max-width:1500px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--teal);font-weight:800}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.small-btn{border:1px solid var(--line);background:#fff;color:#46516a;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:700;box-shadow:0 2px 7px rgba(20,35,65,.03)}
+.small-btn:hover{border-color:#bfcbe0;background:#fafcff}.small-btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hero{border-radius:22px;padding:30px 32px;background:linear-gradient(115deg,#111b35 0%,#1a3154 65%,#185c63 130%);color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid rgba(255,255,255,.12);right:-55px;top:-120px;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02)}
+.hero h2{font-size:clamp(25px,3.2vw,38px);line-height:1.14;letter-spacing:-.035em;margin:9px 0 10px;max-width:680px;position:relative;z-index:1}
+.hero p{color:#c1cce0;font-size:13px;margin:0;max-width:640px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+.hero-chip{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);padding:6px 10px;border-radius:20px;color:#e5edf9;font-size:10px;font-weight:650}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 21px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px 17px;box-shadow:0 4px 14px rgba(20,35,65,.025)}
+.stat .label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.stat .value{font-size:25px;font-weight:800;letter-spacing:-.04em;margin-top:2px}.stat .hint{font-size:10px;color:#8b95a8;margin-top:1px}
+.progress-track{height:6px;border-radius:10px;background:#edf0f6;overflow:hidden;margin-top:9px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#56c7b6);border-radius:10px;transition:width .3s}
+.notice{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;background:var(--amber2);border:1px solid #f5e5c7;border-radius:13px;color:#755622;font-size:11.5px;margin:0 0 22px}
+.notice .icon{width:23px;height:23px;border-radius:8px;background:#ffe7bc;display:grid;place-items:center;flex:0 0 auto;font-weight:900}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 15px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:220px;max-width:540px}.search-wrap span{position:absolute;left:13px;top:9px;color:#8792a7;font-size:15px}.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 13px 10px 38px;outline:none;color:var(--ink);font-size:12px}.search:focus{border-color:#8c9fea;box-shadow:0 0 0 3px rgba(85,117,232,.10)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;color:#66718a;font-size:10.5px;font-weight:750}.filter.active{background:var(--blue2);border-color:#d9e0ff;color:#405ac6}
+.topic-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:28px 0 15px}.topic-kicker{font-size:10px;color:var(--teal);font-weight:850;text-transform:uppercase;letter-spacing:.12em}.topic-head h2{font-size:clamp(20px,2vw,27px);line-height:1.2;letter-spacing:-.03em;margin:4px 0 6px}.topic-head p{font-size:12px;color:var(--muted);margin:0;max-width:680px}.topic-pill{background:#e9edf8;color:#5c6b90;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:800;white-space:nowrap}
+.question-list{display:flex;flex-direction:column;gap:11px}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 13px rgba(20,35,65,.025);overflow:hidden;transition:.18s}.q-card:hover{border-color:#d4dced;box-shadow:0 8px 22px rgba(20,35,65,.055)}.q-card.done{border-color:#b9e9df}
+.q-summary{display:flex;align-items:center;gap:13px;padding:15px 17px;cursor:pointer;list-style:none}.q-summary::-webkit-details-marker{display:none}
+.q-number{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#f0f3fa;color:#52617f;font-size:14px;font-weight:850;flex:0 0 auto}.q-card.done .q-number{background:var(--teal2);color:#138878}
+.q-title-wrap{min-width:0;flex:1}.q-label{font-size:9px;color:#8a95a9;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.q-title{font-size:13px;line-height:1.42;font-weight:750;margin-top:3px}.q-hint{font-size:10px;color:#9aa3b4;margin-top:4px}.q-toggle{width:28px;height:28px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;color:#8390a6;flex:0 0 auto;transition:.2s}.q-card[open] .q-toggle{transform:rotate(180deg);background:#f5f7fc}
+.q-content{border-top:1px solid #edf0f5;padding:17px 20px 20px 69px}.answer-lead{font-size:12px;color:#45516a;margin:0 0 14px;line-height:1.7}.answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer-box{border:1px solid #edf0f5;background:#fbfcfe;border-radius:12px;padding:12px 13px;min-width:0}.answer-box h4{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#78849b;margin:0 0 7px;font-weight:850}.answer-box p,.answer-box li{font-size:11.5px;color:#47536b;line-height:1.65}.answer-box p{margin:0}.answer-box ul,.answer-box ol{margin:0;padding-left:17px}.answer-box li+li{margin-top:4px}.answer-box.wide{grid-column:1/-1}.answer-box.key{background:#eef9f6;border-color:#d8f0e9}.answer-box.key h4{color:#138878}.answer-box.example{background:#f2f5ff;border-color:#e1e7ff}.answer-box.example h4{color:#526bd0}
+.answer-box table{width:100%;border-collapse:collapse;font-size:10.5px;color:#4b5870}.answer-box th{text-align:left;background:#f0f3fa;color:#5b6681;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em}.answer-box td,.answer-box th{padding:7px 8px;border-bottom:1px solid #e9edf4;vertical-align:top}.answer-box tr:last-child td{border-bottom:0}
+.q-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:13px;flex-wrap:wrap}.remember{font-size:10.5px;color:#68758d}.remember strong{color:#138878}.mark-btn{border:1px solid #d8e2e9;background:#fff;color:#607087;padding:7px 10px;border-radius:9px;font-size:10px;font-weight:800}.mark-btn:hover{border-color:#9bd5ca;color:#138878}.q-card.done .mark-btn{background:var(--teal2);border-color:#c5e9e2;color:#138878}
+.empty{display:none;text-align:center;background:#fff;border:1px dashed #cfd7e5;color:#7e899f;padding:35px;border-radius:15px;font-size:12px}
+.footer{margin-top:40px;padding:19px 0;border-top:1px solid var(--line);color:#8a95a9;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.focus-mode .answer-grid{filter:blur(5px);user-select:none;transition:.15s}.focus-mode .answer-grid:hover{filter:blur(0)}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{height:auto;position:relative;padding:14px 15px 12px}.brand{padding:2px 4px 12px;border:0}.side-label,.side-foot{display:none}.nav{flex-direction:row;overflow-x:auto;padding:8px 1px 3px}.nav button{white-space:nowrap;flex:0 0 auto;padding:8px 9px}.nav .nav-title{max-width:155px;overflow:hidden;text-overflow:ellipsis}.nav .nav-count{display:none}main{padding:20px 16px 45px}.hero{padding:24px 22px}.q-content{padding-left:18px}}
+@media(max-width:600px){.topbar{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{padding:12px}.stat .value{font-size:21px}.hero{border-radius:17px}.hero h2{font-size:27px}.topic-head{align-items:flex-start;flex-direction:column}.topic-pill{display:none}.q-summary{padding:13px 12px;gap:9px}.q-number{width:34px;height:34px;border-radius:10px}.q-title{font-size:12px}.q-content{padding:14px 12px}.answer-grid{grid-template-columns:1fr}.answer-box.wide{grid-column:auto}.toolbar{align-items:stretch}.filters{width:100%}.filter{flex:1}.search-wrap{max-width:none}}
+@media print{body{background:#fff}.app{display:block}aside,.topbar,.toolbar,.q-footer,.footer,.notice,.stats{display:none!important}main{padding:0;max-width:none}.hero{background:#fff;color:#111;padding:0 0 15px;box-shadow:none;border-bottom:2px solid #222;border-radius:0}.hero p,.hero-chip{color:#333}.hero-meta{margin-top:8px}.q-card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}.q-card details{display:block}.q-card:not([open]) .q-content{display:block}.q-summary{padding:8px}.q-content{padding:8px}.answer-grid{filter:none!important}.topic-head{break-after:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="brand-mark">BD</div><div><h1>BIG DATA<br>Емтиханға дайындық</h1><small>2026/2027 · Күзгі семестр</small></div></div>
+  <div class="side-label">Тақырыптар ретімен</div>
+  <nav class="nav" id="topicNav"></nav>
+  <div class="side-foot"><strong>Оқу тәсілі</strong>Тақырыпты таңда → сұрақты аш → негізгі ойды оқы → мысалды айтып көр → дайын болғанын белгіле.</div>
+</aside>
+<main>
+  <div class="topbar"><div class="eyebrow">Қорытынды емтихан · дайындық кеңістігі</div><div class="top-actions"><button class="small-btn" id="focusBtn">Өзіңді тексеру</button><button class="small-btn" id="printBtn">Басып шығару</button><button class="small-btn primary" id="resetBtn">Прогресті тазалау</button></div></div>
+  <section class="hero">
+    <div class="eyebrow" style="color:#6ce0d0">Үлкен деректерді модельдеу</div>
+    <h2>30 сұрақ. 8 тақырып.<br>Бірізді дайындық.</h2>
+    <p>Сұрақтар PDF-тегі тақырыптық ретімен орналастырылды. Әр жауап қысқартылып, емтиханда айтуға керек анықтама, негізгі қадамдар және мысалдар қалдырылды.</p>
+    <div class="hero-meta"><span class="hero-chip">30 сұрақ</span><span class="hero-chip">8 тақырып</span><span class="hero-chip">Іздеу және прогресс</span><span class="hero-chip">Телефонға бейімделген</span></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><div class="label">Дайын сұрақ</div><div class="value" id="doneCount">0 / 30</div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+    <div class="stat"><div class="label">Тақырып</div><div class="value">8</div><div class="hint">Бастапқы PDF құрылымы сақталған</div></div>
+    <div class="stat"><div class="label">Қалған сұрақ</div><div class="value" id="leftCount">30</div><div class="hint">Белгілеген сайын автоматты жаңарады</div></div>
+  </section>
+  <div class="notice"><div class="icon">!</div><div><b>Маңызды ескерту.</b> Бастапқы PDF-те Power Automate тақырыптары дәрістерде қарастырылмағаны, сондықтан сол сұрақтардың жауаптары сервистің жалпы білімдеріне сүйеніп жазылғаны көрсетілген. Бұл бөлімдерді оқығанда осыны ескер.</div></div>
+  <div class="toolbar">
+    <div class="search-wrap"><span>⌕</span><input class="search" id="searchInput" type="search" placeholder="Сұрақ, термин немесе тақырып бойынша іздеу..." /></div>
+    <div class="filters"><button class="filter active" data-filter="all">Барлығы</button><button class="filter" data-filter="todo">Аяқталмаған</button><button class="filter" data-filter="done">Дайын</button></div>
+  </div>
+  <div id="content"></div>
+  <div class="empty" id="emptyState">Іздеуге сәйкес сұрақ табылмады. Басқа сөз жазып көр.</div>
+  <div class="footer"><span>Дайындық материалы · бастапқы дерек: BigDataModelling_A5_telefon.pdf</span><span>Прогресс осы браузерде сақталады</span></div>
+</main>
+</div>
+<script>
+const topics = [
+ {id:1,title:'Үлкен деректер ұғымы және сақтау жүйелері',desc:'Big Data сипаттары, дәстүрлі деректермен айырмашылығы, сақтау архитектурасы, Data Lake пен Data Warehouse.',qs:[
+  {n:1,title:'Үлкен деректер (Big Data) ұғымы және 3V / 5V сипаттамалары',lead:'Big Data — көлемі өте үлкен, жылдам келетін және пішімі әртүрлі болғандықтан дәстүрлі құралдармен сақтау мен өңдеу қиын деректер жиынтығы.',blocks:[
+   {h:'Негізгі сипаттамалар: 5V',html:'<ul><li><b>Volume — көлем:</b> терабайт, петабайт. Мысал: интернет-дүкеннің миллиондаған транзакциясы.</li><li><b>Velocity — жылдамдық:</b> дерек үздіксіз әрі тез келеді. Мысал: биржа бағалары, банк төлемдері.</li><li><b>Variety — әртүрлілік:</b> кесте, JSON, мәтін, сурет, бейне, дыбыс.</li><li><b>Veracity — сенімділік:</b> қате, шу, бос мәндер кездеседі. Мысал: датчиктің +150 °C көрсетуі.</li><li><b>Value — құндылық:</b> деректен пайдалы шешім алу. Мысал: сатып алу тарихынан жеке ұсыныс жасау.</li></ul>'},
+   {h:'Қайдан жиналады?',html:'<p>Интернет пен әлеуметтік желілерден, мобильді құрылғылардан, IoT датчиктерінен, транзакциялық жүйелерден және сервер журналдарынан.</p>'},
+   {h:'Мысал',html:'<p>Мыңдаған IoT датчигі секунд сайын әртүрлі өлшем жібереді. Кейбір өлшем қате болуы мүмкін. Оларды талдау арқылы жабдық ақауын ерте анықтаймыз.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>3V:</b> көлем + жылдамдық + әртүрлілік. <b>5V:</b> оған сенімділік пен құндылық қосылады.</p>',type:'key'}]},
+  {n:2,title:'Үлкен деректер мен дәстүрлі деректердің айырмашылығы',lead:'Дәстүрлі дерек көбіне құрылымдалған және бір серверде сақталады; Big Data әртүрлі форматта болып, бірнеше түйінде параллель өңделеді.',blocks:[
+   {h:'Салыстыру',html:'<table><tr><th>Белгі</th><th>Дәстүрлі дерек</th><th>Big Data</th></tr><tr><td>Көлем</td><td>ГБ шамасында</td><td>ТБ, ПБ</td></tr><tr><td>Құрылым</td><td>Құрылымдалған кесте</td><td>Құрылымдалған, жартылай және құрылымдалмаған</td></tr><tr><td>Сақтау</td><td>Бір сервер, SQL</td><td>HDFS, NoSQL, Data Lake, бұлт</td></tr><tr><td>Схема</td><td>Жазу алдында анықталады</td><td>Икемді, кейде оқу кезінде</td></tr><tr><td>Өңдеу</td><td>Бір серверде SQL</td><td>Кластерде параллель: Spark, MapReduce</td></tr><tr><td>Масштабтау</td><td>Вертикаль</td><td>Горизонталь</td></tr></table>'},
+   {h:'Негізгі айырмашылық',html:'<p>Дәстүрлі жүйеде қуатты сервер сатып аламыз. Big Data жүйесінде кластерге жаңа түйін қосып, сақтау мен есептеу қуатын арттырамыз. Ағындық дерек Kafka немесе Flink арқылы, жинақталған тарих batch тәсілімен өңделуі мүмкін.</p>'},
+   {h:'Мысал',html:'<p>10 мың жолдық Excel сатылым кестесін бір компьютер талдай алады. Ал маркетплейстің click-журналдары, суреттері мен пікірлері терабайттап жиналса, оларды HDFS/бұлтта сақтап, Spark-пен өңдейді.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p>Дәстүрлі: <b>бір сервер + SQL</b>. Big Data: <b>кластер + бөлінген сақтау + параллель өңдеу</b>.</p>',type:'key'}]},
+  {n:4,title:'Сақтау жүйелерінің архитектурасы: орталықтандырылған және бөлінген',lead:'Сақтау архитектурасы деректің қайда орналасатынын, оған қалай қол жеткізілетінін және ақаудан қалай қорғалатынын анықтайды.',blocks:[
+   {h:'Орталықтандырылған жүйе',html:'<p>Барлық дерек бір серверде немесе бір деректер қорында сақталады. Басқаруы жеңіл, қауіпсіздік бір жерден бақыланады. Бірақ сервер істен шықса, бүкіл жүйе тоқтауы мүмкін; кеңейту қымбат вертикаль масштабтауға тәуелді.</p>'},
+   {h:'Бөлінген жүйе',html:'<p>Дерек желі арқылы байланысқан бірнеше түйінге бөлінеді. Артықшылығы: жаңа түйін қосу, параллель оқу/өңдеу, репликация арқылы ақауға төзімділік. Кемшілігі: синхрондау мен көшірмелердің біркелкілігін басқару күрделі.</p>'},
+   {h:'HDFS мысалы',html:'<ul><li><b>NameNode:</b> файлдардың метадеректерін және блоктардың орналасуын біледі.</li><li><b>DataNode:</b> файл блоктарын сақтайды.</li><li>Үлкен файл блоктарға бөлінеді; әдетте әр блоктың бірнеше, көбіне 3 көшірмесі сақталады.</li></ul><p>Бөлінген жүйелерде желі үзілуі мен келісімді сақтау мәселелері бар. CAP теоремасы Consistency, Availability және Partition tolerance арасындағы таңдауды сипаттайды.</p>'},
+   {h:'Есте сақта',html:'<p><b>Орталықтандырылған:</b> бір сервер, басқаруы оңай, бір ақау нүктесі. <b>Бөлінген:</b> көп түйін, масштабталады, репликация бар.</p>',type:'key'}]},
+  {n:6,title:'Data Lake және Data Warehouse айырмашылығы',lead:'Data Lake әртүрлі шикі деректі бастапқы пішімінде сақтайды; Data Warehouse тазаланған, құрылымдалған деректерді аналитикаға дайындайды.',blocks:[
+   {h:'Data Lake қалай жұмыс істейді?',html:'<ol><li>Деректі база, API, датчик, файл және журналдан жинау.</li><li>Шикі күйінде HDFS, S3 немесе Azure Data Lake сияқты қоймаға сақтау.</li><li><b>Schema-on-read:</b> схема деректі оқығанда/талдағанда анықталады.</li><li>Қажет кезде Spark немесе Hive арқылы тазалап, талдауға/ML-ге беру.</li><li>Каталог пен метадерек жүргізу; әйтпесе «data swamp» болады.</li></ol>'},
+   {h:'Салыстыру',html:'<table><tr><th>Белгі</th><th>Data Lake</th><th>Data Warehouse</th></tr><tr><td>Дерек</td><td>Шикі, кез келген формат</td><td>Тазаланған, құрылымдалған</td></tr><tr><td>Схема</td><td>Оқу кезінде</td><td>Жазу алдында</td></tr><tr><td>Жүктеу</td><td>Көбіне бастапқы күйінде / ELT</td><td>Алдымен ETL түрлендіруі</td></tr><tr><td>Мақсат</td><td>Зерттеу, ML, тарих</td><td>BI, есеп, дашборд</td></tr><tr><td>Қолданушы</td><td>Data Scientist, ML инженер</td><td>Талдаушы, менеджер</td></tr></table>'},
+   {h:'Мысал',html:'<p>Интернет-дүкен click-журналдары, суреттер мен пікірлерді Data Lake-ке сақтайды. Тапсырыстарды тазалап, DWH-қа жүктейді; менеджер сатылымды Power BI-дан қарайды.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Lake — шикі әрі икемді. Warehouse — таза әрі есепке дайын.</b> Екеуі бірге де қолданылады.</p>',type:'key'}]}
+ ]},
+ {id:2,title:'Бөлінген есептеулер, Hadoop және Spark',desc:'Үлкен тапсырманы бірнеше түйінге бөлу, MapReduce кезеңдері, Hadoop компоненттері және Spark жылдамдығы.',qs:[
+  {n:8,title:'Бөлінген есептеулер және MapReduce моделі',lead:'Бөлінген жүйе — желімен байланысқан тәуелсіз компьютерлердің ортақ тапсырманы бірге орындауы.',blocks:[
+   {h:'Негізгі принциптері',html:'<ul><li>Әр түйінде өз процессоры, жадысы және дискісі бар.</li><li>Түйіндер желі арқылы хабарлама алмасады.</li><li>Тапсырмалар параллель орындалады, жаңа түйінмен масштабталады.</li><li>Бір түйін істен шықса, қалғандары жұмысты жалғастыра алады.</li></ul>'},
+   {h:'MapReduce үш қадамы',html:'<ol><li><b>Map:</b> дерек бөлігін өңдеп, (кілт, мән) жұптарын шығарады.</li><li><b>Shuffle/Sort:</b> бірдей кілттерді топтап, сұрыптайды.</li><li><b>Reduce:</b> мәндерді біріктіріп, қосынды/санақ/орташа сияқты нәтиже шығарады.</li></ol>'},
+   {h:'Мысал: Word Count',html:'<p>«дерек талдау дерек» және «дерек модель» мәтіндері Map кезеңінде сөз-жұптарға айналады. Shuffle «дерек» сөзінің үш мәнін біріктіреді. Reduce нәтижесі: <b>дерек — 3, талдау — 1, модель — 1.</b></p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Map — бөліп өңде. Shuffle — кілтпен топта. Reduce — біріктір.</b></p>',type:'key'}]},
+  {n:9,title:'Apache Hadoop: HDFS, YARN және MapReduce байланысы',lead:'Hadoop — үлкен деректерді кластерде сақтау мен өңдеуге арналған ашық платформа.',blocks:[
+   {h:'Негізгі компоненттер',html:'<ul><li><b>HDFS:</b> деректі блоктарға бөліп, түйіндерде сақтайды.</li><li><b>YARN:</b> кластердің CPU және RAM ресурстарын бөледі.</li><li><b>MapReduce:</b> деректі параллель өңдейді.</li><li><b>Hive:</b> SQL тәрізді сұраулар; <b>HBase:</b> NoSQL; <b>Sqoop:</b> реляциялық ДҚ-дан тасымалдау; <b>Flume:</b> журнал/ағын жинау.</li></ul>'},
+   {h:'Үшеуінің байланысы',html:'<ol><li>Дерек HDFS-ке түсіп, блоктарға бөлінеді.</li><li>MapReduce тапсырмасы іске қосылады.</li><li>YARN ресурс бөліп, орындауды ұйымдастырады.</li><li>Map дерекке жақын түйінде жұмыс істейді (data locality).</li><li>Shuffle нәтижені Reduce-ке жинайды.</li><li>Reduce нәтижені қайта HDFS-ке жазады.</li></ol>'},
+   {h:'Есте сақта',html:'<p><b>HDFS сақтайды · YARN ресурсты басқарады · MapReduce есептейді.</b></p>',type:'key'}]},
+  {n:11,title:'Apache Spark және In-Memory Processing',lead:'Spark үлкен деректерді кластерде параллель өңдейді және аралық нәтижені көбіне жедел жадта сақтайды.',blocks:[
+   {h:'Негізгі ерекшеліктері',html:'<ul><li><b>In-Memory:</b> аралық деректі RAM-да ұстайды.</li><li><b>RDD:</b> бөлінген, өзгермейтін және ақауға төзімді дерек жиыны.</li><li><b>Lazy Evaluation:</b> есепті action шақырылғанда ғана орындайды.</li><li><b>DAG:</b> орындалу жоспарын кезеңдерге бөледі.</li><li><b>Lineage:</b> жоғалған бөлімді жасалу тарихынан қайта есептейді.</li><li><b>API:</b> Spark SQL, Streaming және ML кітапханалары бар.</li></ul>'},
+   {h:'Жылдамдыққа әсері',html:'<p>Дискіге қайта-қайта жазу/оқу азаяды, сондықтан итеративті алгоритмдерде (K-Means, логистикалық регрессия, PageRank) пайдалы. Деректі cache() арқылы жадта ұстап, бірнеше рет қолдануға болады.</p><p>Шектеуі: дерек RAM-ға сыймаса немесе shuffle өте үлкен болса, жылдамдық төмендейді.</p>'},
+   {h:'Мысал',html:'<p>K-Means 20 итерация жасаса, MapReduce әр айналымда HDFS-тен оқып, қайта жазады. Spark деректі бір рет оқып, жадта ұстап, итерацияларды сол жерде орындайды.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Spark жылдам, себебі аралық деректі RAM-да ұстайды.</b> Бірақ жадты көбірек қажет етеді.</p>',type:'key'}]},
+  {n:12,title:'Hadoop MapReduce пен Apache Spark салыстыруы',lead:'Екеуі де кластерде параллель өңдейді. Негізгі айырмашылық — аралық деректі сақтау тәсілі.',blocks:[
+   {h:'Салыстыру',html:'<table><tr><th>Өлшем</th><th>MapReduce</th><th>Spark</th></tr><tr><td>Аралық дерек</td><td>Дискіге жазады</td><td>Көбіне RAM-да (cache/persist)</td></tr><tr><td>Модель</td><td>Map → Reduce</td><td>DAG, бірнеше stage</td></tr><tr><td>Жылдамдық</td><td>Баяуырақ, I/O көп</td><td>Итеративті есепте жылдам</td></tr><tr><td>Ақауға төзімділік</td><td>Дискідегі аралық нәтиже, HDFS репликациясы</td><td>Lineage арқылы қайта есептеу</td></tr><tr><td>Жады талабы</td><td>Төменірек</td><td>Жоғарырақ</td></tr><tr><td>Қолдану</td><td>Үлкен batch тапсырма</td><td>ML, интерактивті SQL, streaming</td></tr></table>'},
+   {h:'Қай кезде қолданады?',html:'<p><b>MapReduce:</b> бір реттік үлкен архивті сенімді өңдеу, RAM шектеулі кластер. <b>Spark:</b> машиналық оқыту, қайталанатын есеп, интерактивті талдау және ағындық өңдеу.</p>'},
+   {h:'Есте сақта',html:'<p><b>MapReduce — диск пен сенімділікке сүйенеді. Spark — RAM мен жылдамдыққа сүйенеді.</b> Spark Hadoop-ты толық алмастырмайды; HDFS/YARN-пен бірге қолданыла алады.</p>',type:'key'}]}
+ ]},
+ {id:3,title:'Деректерді алдын ала дайындау және сапасы',desc:'Шикі деректі тазалау, сүзу, масштабтау және сапаны бағалау өлшемдері.',qs:[
+  {n:13,title:'Data Preprocessing: тазарту, сүзу және нормализациялау',lead:'Data Preprocessing — шикі деректі талдауға және модельді оқытуға жарамды күйге келтіру.',blocks:[
+   {h:'Мақсаты',html:'<p>Модель дәлдігін арттыру, дерек пішімін біріздендіру, статистиканы бұрмаламау және есептеу уақытын үнемдеу. Негізгі қағида: <b>GIGO — сапасыз кіріс сапасыз нәтиже береді.</b></p>'},
+   {h:'Негізгі кезеңдер',html:'<ol><li><b>Тазарту:</b> бос мәнді жою/орташа/медианамен толтыру; IQR немесе Z-score арқылы ауытқуды табу; дубликаттарды жою; күн, валюта, өлшем бірлігін біріздендіру.</li><li><b>Сүзу:</b> қажетсіз жолдар мен бағандарды алып тастау; пайдалы белгілерді таңдау. Қажет болса PCA арқылы өлшемді азайту.</li><li><b>Нормализациялау:</b> Min-Max формуласы арқылы [0,1] аралығына келтіру; Z-score арқылы орташа 0, стандартты ауытқу 1 ету.</li><li><b>Кодтау:</b> категорияларды Label Encoding немесе One-Hot Encoding арқылы санға айналдыру.</li></ol>'},
+   {h:'Маңызды ереже',html:'<p>Data leakage болмауы үшін масштабтау/толтыру параметрлері тек train жиынында fit жасалып, test жиынына transform қолданылады.</p>'},
+   {h:'Мысал',html:'<p>Датчик дерегіндегі бос мәнді медианамен толтырамыз, қайталанған өлшемді өшіреміз, +150 °C сияқты ауытқуды тексереміз, температура мен қысымды бір масштабқа келтіреміз.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Тазарту → Сүзу → Масштабтау/кодтау → Train/Test ережесін сақтау.</b></p>',type:'key'}]},
+  {n:14,title:'Деректер сапасының негізгі көрсеткіштері',lead:'Data Quality — ақпараттың талдау мен шешім қабылдауға қаншалықты жарамды екенін бағалау.',blocks:[
+   {h:'Алты сапа өлшемі',html:'<ul><li><b>Дәлдік:</b> шынайы мәнге сәйкес.</li><li><b>Толықтық:</b> қажетті мәндер бар, бос өріс жоқ.</li><li><b>Үйлесімділік:</b> әр жүйедегі дерек қайшы емес.</li><li><b>Өзектілік:</b> дерек уақтылы және ескірмеген.</li><li><b>Жарамдылық:</b> формат пен диапазонға сай.</li><li><b>Бірегейлік:</b> бір оқиға бір рет жазылады.</li></ul>'},
+   {h:'Сапасыз деректің салдары',html:'<ul><li><b>Толық емес:</b> бос табыс мәндерін жою орташа табысты бұрмалауы мүмкін; датчик босаса, температура шыңы байқалмайды.</li><li><b>Дубликат:</b> тапсырыс екі рет саналып, түсім артық көрінеді; модель overfitting болуы мүмкін.</li><li><b>Қате мән:</b> +150 °C орташа температураны көтеріп, жалған дабыл береді; күн/валюта форматы қате болса, талдау бұзылады.</li><li><b>Теңгерімсіздік:</b> ақау 1%, қалыпты өнім 99% болса, модель бәрін қалыпты деп 99% Accuracy алуы мүмкін. Precision, Recall, F1 керек.</li></ul>'},
+   {h:'Қалай тексереміз?',html:'<p>Бос мәндердің үлесі, дубликат саны, диапазоннан тыс мәндер, қате форматтар, соңғы жаңарту уақыты, жүктелген жол саны мен жиынтық сомаларды бақылаймыз.</p>'},
+   {h:'Есте сақта',html:'<p><b>Дәлдік · Толықтық · Үйлесімділік · Өзектілік · Жарамдылық · Бірегейлік.</b></p>',type:'key'}]}
+ ]},
+ {id:4,title:'Статистикалық талдау, уақыт қатарлары және машиналық оқыту',desc:'Орташа, медиана, шашырау; уақыттық қатардағы тренд пен маусымдылық; классификация мен кластерлеу.',qs:[
+  {n:16,title:'Статистикалық талдау: орташа, медиана және стандартты ауытқу',lead:'Статистикалық талдау деректің орталығын, шашырауын және айнымалылар арасындағы байланысты санмен сипаттайды.',blocks:[
+   {h:'Негізгі қадамдар',html:'<ol><li>Деректі тазалау: бос мәндер мен ауытқуларды тексеру.</li><li>Сипаттамалық статистика: mean, median, variance, standard deviation.</li><li>Sampling: қажет болса өкілді іріктеме алу.</li><li>Корреляция және визуализация: байланыс пен үлестірімді көру.</li></ol>'},
+   {h:'Үш негізгі көрсеткіш',html:'<ul><li><b>Орташа мән:</b> барлық мәннің қосындысы / саны. Ауытқуларға сезімтал.</li><li><b>Медиана:</b> реттелген қатардың ортасындағы мән. Ауытқуларға төзімді.</li><li><b>Стандартты ауытқу (σ):</b> мәндердің орташа мәннен қаншалықты таралғанын көрсетеді. Аз болса — тұрақты, көп болса — шашырау үлкен.</li></ul>'},
+   {h:'Мысал',html:'<p>Жалақылар: 200, 220, 250, 260, 1500 мың ₸. Орташа = 486, медиана = 250. Бір өте үлкен жалақы орташа мәнді көтереді, медиана типтік орталықты жақсырақ көрсетеді.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Mean — қосынды/сан. Median — ортасы. σ — шашырау.</b> Үлкен деректе есептеу MapReduce/Spark арқылы бөлінеді.</p>',type:'key'}]},
+  {n:17,title:'Time Series: тренд, маусымдылық және болжау',lead:'Уақыт қатары — бірдей уақыт аралықтарында тіркелген, уақыт ретімен орналасқан бақылаулар тізбегі.',blocks:[
+   {h:'Құрамдас бөліктері',html:'<ul><li><b>Тренд:</b> ұзақ мерзімді өсу/кему.</li><li><b>Маусымдылық:</b> апта, ай, жыл сайын қайталану.</li><li><b>Цикл:</b> ұзақтығы нақты емес ұзақ толқын.</li><li><b>Қалдық:</b> кездейсоқ шу.</li></ul>'},
+   {h:'Анықтау тәсілдері',html:'<ul><li>Графиктен жалпы бағытты көру.</li><li>Moving Average қысқа тербелісті тегістейді.</li><li>Сызықтық регрессия: y = a + b·t; b оң болса өсу, теріс болса кему.</li><li>Маусымдылықты ай/апта күндерінің орта мәнін салыстыру және ACF арқылы тексеру.</li></ul>'},
+   {h:'Болжау тәсілдері',html:'<ul><li><b>Moving Average:</b> соңғы k мәннің орташа шамасы.</li><li><b>SES:</b> тренд/маусымдылық жоқ кезде, соңғы мәндерге көбірек салмақ береді.</li><li><b>Holt:</b> тренді бар қатар.</li><li><b>Holt-Winters:</b> тренд пен маусымдылық бар қатар.</li><li><b>ARIMA:</b> өткен мәндер мен қателерге сүйенеді.</li></ul><p>Тұрақтылық ADF тестімен тексеріледі; қажет болса differencing қолданылады. Болжауды MAE және RMSE арқылы бағалаймыз.</p>'},
+   {h:'Есте сақта',html:'<p><b>Trend — бағыт, seasonality — қайталану. Болжау әдісін қатардың құрамына қарай таңда.</b></p>',type:'key'}]},
+  {n:18,title:'Классификациялау және кластерлеу айырмашылығы',lead:'Негізгі айырмашылық — оқыту дерегінде алдын ала белгілі label бар ма, жоқ па.',blocks:[
+   {h:'Салыстыру',html:'<table><tr><th>Белгі</th><th>Классификация</th><th>Кластерлеу</th></tr><tr><td>Оқыту</td><td>Supervised</td><td>Unsupervised</td></tr><tr><td>Label</td><td>Бар</td><td>Жоқ</td></tr><tr><td>Мақсат</td><td>Жаңа объект класын болжау</td><td>Ұқсас объектілерді топтау</td></tr><tr><td>Алгоритм</td><td>k-NN, Decision Tree, Logistic Regression, Random Forest</td><td>K-means, Hierarchical, DBSCAN</td></tr><tr><td>Бағалау</td><td>Accuracy, Precision, Recall, F1</td><td>Silhouette, inertia, elbow</td></tr></table>'},
+   {h:'Мысалдар',html:'<p><b>Классификация:</b> хатты «спам/спам емес», жабдықты «қалыпты/ақау» деп бөлу. <b>Кластерлеу:</b> клиенттерді сатып алу әдетіне қарай сегменттеу, жабдықтың қалыпты режимдерін топтау.</p>'},
+   {h:'Есте сақта',html:'<p><b>Label бар → классификация. Label жоқ, ұқсастық іздейміз → кластерлеу.</b></p>',type:'key'}]}
+ ]},
+ {id:5,title:'Ағындық деректер, IoT және өндірістегі үлкен деректер',desc:'Үздіксіз ағынды өңдеу, IoT датчиктерінен ескерту жасау және өндірісте ақауды ерте анықтау.',qs:[
+  {n:20,title:'Stream Data және IoT датчиктерінен автоматты хабарлама',lead:'Ағындық дерек — уақыт белгісімен үздіксіз және жоғары жылдамдықпен келетін шексіз оқиғалар тізбегі.',blocks:[
+   {h:'Ағындық өңдеудің ерекшеліктері',html:'<ul><li>Ағынның аяқталуын күтпей, оқиға келгенде өңдеу.</li><li>Кідіріс төмен, нәтиже жаңа оқиғамен жаңарады.</li><li>Терезелер: <b>tumbling</b> — бөлек аралықтар; <b>sliding</b> — қабаттасатын жылжымалы терезе; <b>session</b> — белсенділік бойынша.</li><li><b>Event time</b> — оқиға болған уақыт; <b>processing time</b> — өңделген уақыт.</li><li><b>Watermark</b> кешіккен оқиғаларды өңдеу шегін анықтайды.</li></ul>'},
+   {h:'IoT процесінің реті',html:'<ol><li>Датчик өлшейді, шлюз алғашқы сүзуді орындайды.</li><li>MQTT немесе Kafka оқиғаны қабылдап, кезекке қояды.</li><li>Flink/Spark Streaming қате мәнді сүзеді, мысалы 1 минуттық орташа температураны есептейді.</li><li>Шекті ережемен салыстырады: орташа температура 80 °C-тан жоғары ма?</li><li>Шарт орындалса SMS/Telegram/email/Teams жібереді; қажет болса желдеткішті қосады.</li><li>Өлшемдер мен дабылдар Data Lake/DWH-та сақталып, дашбордта көрсетіледі.</li></ol>'},
+   {h:'Есте сақта',html:'<p><b>Датчик → шлюз → MQTT/Kafka → Flink/Spark → шек → хабарлама → сақтау/дашборд.</b></p>',type:'key'}]},
+  {n:28,title:'Өндірістегі Big Data және ақауларды ерте анықтау',lead:'Өндірістегі датчиктер температура, діріл, қысым, ток және энергия тұтынуды үздіксіз өлшейді.',blocks:[
+   {h:'Қолданылуы',html:'<ul><li>Жабдықты нақты уақытта бақылау.</li><li>Predictive maintenance: бұзылмай тұрып жөндеуді жоспарлау.</li><li>Өнім сапасын, энергия шығынын және өндіріс жоспарын талдау.</li><li>Процесті алгоритммен автоматты басқару.</li></ul>'},
+   {h:'Жұмыс кезеңдері',html:'<ol><li>Датчиктерден дерек жинау → MQTT/Kafka.</li><li>Flink/Spark терезе бойынша орташа, максимум, стандартты ауытқуды есептейді.</li><li>Шикі дерек Data Lake-ке, агрегаттар DWH-қа сақталады.</li><li>Деректі тазалап, нормализациялау.</li><li>Статистика/ML арқылы талдау.</li><li>Дабыл, жөндеу өтінімі немесе жабдықты тоқтату.</li></ol>'},
+   {h:'Талдау тәсілдері',html:'<ul><li><b>Шекті мән:</b> діріл 7 мм/с-тан асса — дабыл.</li><li><b>Z-score/IQR:</b> аномалияларды табу.</li><li><b>Уақыт қатары:</b> тренд өсуінен ақауды болжау.</li><li><b>Классификация:</b> «қалыпты/ақау» күйін болжау.</li><li><b>Кластерлеу:</b> қалыпты режимдерді топтау, топтан тыс нүктені аномалия деп тексеру.</li><li><b>Корреляция:</b> температура мен діріл байланысын табу.</li></ul>'},
+   {h:'Мысал',html:'<p>Сорғының дірілі үш аптада 2,5-тен 5,8 мм/с-қа өсті. Шекті мән 7-ге жетпесе де тренд моделі жақында ақау болатынын байқап, жоспарлы жөндеуге мүмкіндік береді.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Мониторинг + аномалия + болжау + жоспарлы әрекет.</b> Мақсат — апатты тоқтауды азайту.</p>',type:'key'}]}
+ ]},
+ {id:6,title:'ETL, визуализация, Power BI және бұлттық платформалар',desc:'ETL кезеңдері, кесте/диаграмма/график, BI дашборды және cloud/on-premise салыстыру.',qs:[
+  {n:21,title:'ETL: Extract, Transform, Load кезеңдері',lead:'ETL — әртүрлі көзден дерек алып, тазалап/түрлендіріп, мақсатты қоймаға жүктеу процесі.',blocks:[
+   {h:'Үш кезең',html:'<ol><li><b>Extract — алу:</b> SQL, API, файл, қосымшадан дерек алу. Full Load — бәрін көшіру; Delta/инкременттік — тек жаңа/өзгерген жазбалар.</li><li><b>Transform — түрлендіру:</b> бос мән мен дубликатты өңдеу, формат/валюта/өлшемді біріздендіру, кестелерді PK/FK арқылы біріктіру, агрегат пен feature жасау.</li><li><b>Load — жүктеу:</b> дайын деректі DWH, Data Lake немесе ML витринасына жазу. Қайта іске қосқанда дубликат болмауы үшін upsert/merge қолданылады.</li></ol>'},
+   {h:'Автоматтандыру',html:'<p>Airflow, Prefect, Dagster сияқты оркестраторлар қадамдарды кесте немесе оқиға бойынша іске қосады; журнал, retry және қате туралы хабарлама жүргізіледі.</p>'},
+   {h:'Мысал',html:'<p>Интернет-дүкен PostgreSQL мен веб-журналдан тапсырыстарды алады, дубликатты жояды, күн пішімін түзетеді, клиент ID бойынша біріктіреді және нәтижені BigQuery/ClickHouse-қа жүктейді.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>E — ал. T — тазала/түрлендір. L — қоймаға жүкте.</b></p>',type:'key'}]},
+  {n:23,title:'Үлкен деректерді визуализациялау: кесте, диаграмма, график',lead:'Визуализация сандық ақпаратты графикалық түрде көрсетіп, заңдылық пен ауытқуды тез байқауға көмектеседі.',blocks:[
+   {h:'Мақсаты мен құралдары',html:'<p>Тренд, заңдылық және аномалия табу; ақпаратты әр аудиторияға түсінікті ету; жылдам шешім қабылдау. Құралдар: Power BI, Tableau, Looker Studio, интерактивті dashboard және карталар.</p>'},
+   {h:'Қайсысын қашан қолданамыз?',html:'<table><tr><th>Түрі</th><th>Не көрсетеді?</th><th>Қолдану</th></tr><tr><td>Кесте</td><td>Нақты сандар</td><td>Дәл мәнді табу, есеп беру</td></tr><tr><td>Диаграмма</td><td>Категория салыстыру, үлес</td><td>Қалалар сатылымын бағанмен салыстыру; үлесті дөңгелекпен көрсету</td></tr><tr><td>График</td><td>Өзгеріс, тренд, байланыс</td><td>Уақыттық өзгеріс — сызық; корреляция — scatter</td></tr></table>'},
+   {h:'Тиімді визуализация',html:'<p>Қарапайым болуы, дерек түріне сәйкес диаграмма таңдалуы, интерактивті сүзгі/тереңдету және деректің уақтылы жаңаруы керек.</p>'},
+   {h:'Есте сақта',html:'<p><b>Кесте — дәл сан. Диаграмма — салыстыру. График — уақыттағы өзгеріс/байланыс.</b></p>',type:'key'}]},
+  {n:24,title:'Power BI мүмкіндіктері және аналитикалық дашборд',lead:'Power BI — дерек көздеріне қосылып, деректі дайындап, модельдеп, интерактивті есептер құратын BI платформасы.',blocks:[
+   {h:'Негізгі мүмкіндіктері',html:'<ul><li>Excel, CSV, SQL, PostgreSQL, SharePoint және бұлтқа қосылу.</li><li><b>Power Query:</b> деректі тазалау және түрлендіру.</li><li>Кестелер арасында байланыс құру; <b>DAX</b> арқылы KPI мен есептелетін көрсеткіш жасау.</li><li>Диаграмма, карта, KPI картасы, slicer және drill-down.</li><li>Power BI Service арқылы жариялау, бөлісу, рөлдік қолжетімділік пен автоматты жаңарту.</li></ul>'},
+   {h:'Дашборд құрылымы',html:'<ol><li>Тақырып және уақыт кезеңі.</li><li>Сүзгілер: кезең, өңір, филиал, санат.</li><li>Жоғарыда KPI: табыс, тапсырыс саны, орта чек, жоспар.</li><li>Ортада тренд және салыстыру графиктері.</li><li>Төменде нақты сандар кестесі.</li></ol>'},
+   {h:'Шешім қабылдаудағы рөлі',html:'<p>Барлық негізгі көрсеткіш бір экранда көрінеді; мәселе ерте анықталады; drill-down арқылы себебі табылады; шешім интуицияға емес, дерекке сүйенеді.</p>'},
+   {h:'Есте сақта',html:'<p><b>Power Query — дайындау. DAX — есептеу. Dashboard — бақылау және шешім.</b></p>',type:'key'}]},
+  {n:26,title:'Cloud Platforms және жергілікті инфрақұрылым',lead:'Бұлттық платформа интернет арқылы қашықтағы серверлердің сақтау және есептеу ресурстарын сұраныс бойынша береді.',blocks:[
+   {h:'Қызмет модельдері',html:'<ul><li><b>IaaS:</b> виртуалды сервер, сақтау, желі; ОЖ мен деректі қолданушы басқарады.</li><li><b>PaaS:</b> бағдарлама жасауға дайын орта.</li><li><b>SaaS:</b> браузер арқылы пайдаланылатын дайын бағдарлама.</li></ul><p>Мысал провайдерлер: AWS, Microsoft Azure, Google Cloud.</p>'},
+   {h:'Орналастыру',html:'<p>Public Cloud — провайдер инфрақұрылымы; Private Cloud — ұйымға арналған; Hybrid Cloud — бұлт пен жергілікті орта бірге; Multi-Cloud — бірнеше провайдер.</p>'},
+   {h:'Бұлт пен on-premise',html:'<table><tr><th>Белгі</th><th>Бұлт</th><th>Жергілікті</th></tr><tr><td>Бастапқы шығын</td><td>Төмен</td><td>Жоғары</td></tr><tr><td>Масштабтау</td><td>Жылдам, икемді</td><td>Жабдық сатып алу керек</td></tr><tr><td>Қызмет көрсету</td><td>Көбін провайдер атқарады</td><td>Ұйымның IT бөлімі</td></tr><tr><td>Бақылау</td><td>Провайдермен бөлінеді</td><td>Толық ұйым қолында</td></tr><tr><td>Тәуелділік</td><td>Интернет пен провайдерге</td><td>Жергілікті желіге</td></tr></table>'},
+   {h:'Шектеулер және қауіпсіздік',html:'<p>Бұлтта шығын бақылаусыз өсуі, провайдерге тәуелділік, дерек орны мен интернет қауіптері бар. Шифрлеу, IAM/RBAC, MFA, backup және аудит қолданылады. Shared Responsibility: провайдер инфрақұрылымға, ұйым дерек пен қолжетімділікке жауап береді.</p>'},
+   {h:'Есте сақта',html:'<p><b>Бұлт — икемді және тез. Жергілікті — бақылауы жоғары. Таңдау құпиялылық, бюджет және масштабқа байланысты.</b></p>',type:'key'}]}
+ ]},
+ {id:7,title:'Power Automate: деректерді жинау, жіберу және тазалау',desc:'Power Automate flow құрылымы, дереккөздерден жинау, Data Lake/Hadoop-қа жіберу және деректі тазалау.',qs:[
+  {n:3,title:'Power Automate қызметтері және дерек көздерінен ақпарат жинау',lead:'Power Automate — low-code сервис; қайталанатын әрекеттерді ағын (flow) арқылы автоматтандырады.',blocks:[
+   {h:'Ағынның құрылымы',html:'<ul><li><b>Trigger:</b> іске қосатын оқиға (жаңа хат, файл, уақыт, батырма).</li><li><b>Actions:</b> оқу, түрлендіру, сақтау, хабарлама.</li><li><b>Басқару:</b> Condition/Switch, Apply to each/Do until, variables.</li><li><b>Connectors:</b> Excel, Outlook, SharePoint, OneDrive, Teams, SQL, Azure, Power BI, HTTP/API.</li></ul>'},
+   {h:'Ағын түрлері',html:'<ul><li>Automated — оқиға бойынша.</li><li>Instant — батырма арқылы.</li><li>Scheduled — кесте бойынша.</li><li>Desktop flow (RPA) — компьютердегі ескі бағдарламаны басқару.</li><li>Business process flow — процестің кезеңдерін бағыттау.</li></ul>'},
+   {h:'Дерек жинау реті',html:'<ol><li>Дерек көздерін анықтау.</li><li>Триггер таңдау.</li><li>Коннектор/HTTP арқылы деректі алу.</li><li>Parse JSON/Select арқылы біріздендіру.</li><li>Condition арқылы тексеру.</li><li>SQL/SharePoint/Dataverse/Azure-ға жазу.</li><li>Teams/email арқылы хабарлау және журнал жүргізу.</li></ol>'},
+   {h:'Есте сақта',html:'<p><b>Flow = Trigger → Get → Process → Save/Send → Notify → Error handling.</b></p>',type:'key'}]},
+  {n:5,title:'Бір ақпараттық жүйеден екінші жүйеге дерек жіберу',lead:'Power Automate көз жүйеден жаңа/өзгерген жазбаны алып, мақсатты жүйеге автоматты түрде жазады.',blocks:[
+   {h:'Негізгі кезеңдер',html:'<ol><li>Көз, мақсат және өрістер сәйкестігін анықтау.</li><li>Екі жүйеге connector connection орнату.</li><li>Триггер: оқиғалық немесе Recurrence.</li><li>Get item/List rows арқылы деректі алу, қажет болса сүзу/pagination.</li><li>Өрістерді сәйкестендіру, типтерді түзету, Condition арқылы тексеру.</li><li>Insert row/Create item арқылы жазу; бар болса Update, жоқ болса Insert (upsert).</li><li>Жазылған жол санын растау, Teams/email жіберу.</li><li>Retry, Scope try/catch және run history қолдану.</li></ol>'},
+   {h:'Мысал',html:'<p>SharePoint-ке жаңа қызметкер қосылса, ағын деректі тексеріп, SQL Server-ге енгізеді. Қате болса бөлек тізімге жазып, HR-ға ескерту жібереді.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Көз/мақсат → қосылым → триггер → алу → түрлендіру/тексеру → жазу → хабарлау → қате өңдеу.</b></p>',type:'key'}]},
+  {n:7,title:'Data Lake-ке автоматты жүктеу және Power Automate рөлі',lead:'Data Lake шикі деректі бастапқы форматында сақтайды, бірақ файлдар дұрыс құрылымда және метадерекпен түсуі керек.',blocks:[
+   {h:'Жүктеу тәсілдері',html:'<ul><li><b>Batch:</b> кесте бойынша файлдармен жүктеу.</li><li><b>Streaming:</b> Kafka, Event Hubs, Kinesis арқылы үздіксіз жүктеу.</li><li><b>Оқиғалық:</b> жаңа файл/хат келгенде жүктеу.</li><li><b>Инкременттік:</b> тек жаңа/өзгерген жазбаларды жіберу.</li></ul><p>Көл аймақтары: <b>raw → cleaned → curated</b>. Қалта көз/күн бойынша, каталог, RBAC және шифрлеу қолданылады.</p>'},
+   {h:'Power Automate ағыны',html:'<ol><li>When a file is created / new email trigger.</li><li>Get file content.</li><li>Condition: кеңейтім мен өлшем дұрыс па?</li><li>Compose: /raw/source/yyyy/MM/dd жолын жасау.</li><li>Create blob / ADLS Gen2-ге сақтау.</li><li>Метадеректі журналға жазу.</li><li>Azure Data Factory pipeline іске қосу.</li><li>Teams/email хабарлау; қатеде дабыл.</li></ol>'},
+   {h:'Маңызды шектеу',html:'<p>Power Automate терабайттық ауыр жүктемені өзі өңдеуге арналмаған. Ол файл жинау, бағыттау, журналдау және Data Factory/Spark сияқты құралдарды іске қосу үшін қолайлы.</p>'},
+   {h:'Есте сақта',html:'<p><b>Power Automate — бизнес жүйелері мен Data Lake арасындағы көпір.</b></p>',type:'key'}]},
+  {n:10,title:'Hadoop ортасында өңдеуге дерек дайындау және автоматтандыру',lead:'Hadoop деректі HDFS-те сақтайды, YARN ресурс бөледі, MapReduce/Spark/Hive өңдейді.',blocks:[
+   {h:'Дайындау кезеңдері',html:'<ol><li>Мақсат пен дерек көздерін анықтау.</li><li>Дерек жинау: Sqoop — реляциялық ДҚ; Flume/Kafka — журнал/ағын.</li><li>CSV/JSON немесе Parquet/ORC форматын дайындау; майда файлдарды біріктіру.</li><li>HDFS-ке жүктеу: блоктарға бөлу және репликация.</li><li>Spark/MapReduce/Hive арқылы тазалау және түрлендіру.</li><li>Hive схемасы/метадерегін анықтау; қажет болса HBase пайдалану.</li><li>Жол саны, бос мән, кілттер арқылы сапаны тексеру.</li><li>YARN арқылы ресурс алып, тапсырманы іске қосу.</li></ol>'},
+   {h:'Power Automate не істейді?',html:'<ul><li>Email/SharePoint/OneDrive/Forms файлдарын жинайды.</li><li>Condition арқылы файл түрі мен міндетті бағандарды тексереді.</li><li>Атын стандарттайды, Excel-ді CSV-ге айналдырады.</li><li>ADLS/Blob немесе HTTP WebHDFS арқылы жүктейді.</li><li>Data Factory/кластер тапсырмасын іске қосады.</li><li>Кесте бойынша бастайды, журнал мен Teams хабарламасын жібереді.</li></ul>'},
+   {h:'Есте сақта',html:'<p><b>Жинау → формат → HDFS → тазалау → схема → сапа → YARN + өңдеу.</b> Power Automate айналасындағы тасымал мен бақылауды автоматтандырады.</p>',type:'key'}]},
+  {n:15,title:'Power Automate арқылы деректерді тазарту және сүзу',lead:'Тазарту — бос мән, дубликат, қате форматты түзету; сүзу — шартқа сай жолдарды ғана қалдыру.',blocks:[
+   {h:'Қолданылатын әрекеттер',html:'<ul><li><b>Filter array:</b> шартқа сай жазбаларды қалдыру.</li><li><b>Condition/Switch:</b> тексеру және бағыттау.</li><li><b>Apply to each:</b> әр жолды өңдеу.</li><li><b>Select/Compose:</b> өрістерді таңдау және түрлендіру.</li><li><b>Өрнектер:</b> trim(), toLower(), formatDateTime(), float(), coalesce(), empty(), union().</li><li>CleanRows және ErrorRows массивтері арқылы таза және қате жолды бөлек сақтау.</li></ul>'},
+   {h:'Процестің реті',html:'<ol><li>Триггер: жаңа файл немесе Recurrence.</li><li>List rows / Get items арқылы деректі алу (pagination қосу).</li><li>CleanRows және ErrorRows айнымалыларын жасау.</li><li>Filter array: бос емес және диапазонда ма?</li><li>Apply to each: мәтін/күн/сан форматын түзету.</li><li>Кілт бойынша дубликаттарды жою.</li><li>Condition: таза жолды CleanRows-қа, қатені ErrorRows-қа жіберу.</li><li>Таза деректі SQL/Excel/SharePoint-ке сақтау; қателерді бөлек сақтау.</li><li>Санақ есебін Teams/email жіберу.</li><li>Scope try/catch және run history арқылы бақылау.</li></ol>'},
+   {h:'Есте сақта',html:'<p><b>Оқу → Сүзу → Түзету → Дубликатты жою → Таза/қате бөлу → Сақтау → Есеп.</b></p>',type:'key'}]}
+ ]},
+ {id:8,title:'Power Automate: ML, ETL, Power BI, бұлт, IoT және тестілеу',desc:'Power Automate-ті ML endpoint, ETL, Power BI, cloud storage, агро-IoT және тестілеумен біріктіру.',qs:[
+  {n:19,title:'Power Automate арқылы ML моделіне дерек жіберу және нәтижені сақтау',lead:'Үйретілген ML моделін күнделікті қолдану үшін жаңа деректі модельге жіберіп, болжамын алып, сақтау керек.',blocks:[
+   {h:'Модельге қосылу',html:'<ul><li><b>AI Builder:</b> ішкі Predict әрекеті.</li><li><b>REST API:</b> HTTP POST арқылы Azure ML/SageMaker/Vertex AI endpoint-іне JSON жіберу.</li><li><b>Batch:</b> деректі Data Lake-ке жазып, ML/Data Factory pipeline іске қосу.</li></ul>'},
+   {h:'Ағын кезеңдері',html:'<ol><li>Триггер: жаңа жол/Forms жауабы/жаңа файл/Recurrence.</li><li>Get item/List rows арқылы features алу.</li><li>Модель күткен форматқа келтіру, бос мән/типтерді тексеру.</li><li>HTTP POST немесе AI Builder Predict.</li><li>Parse JSON арқылы болжам мен score алу.</li><li>SQL/Dataverse/SharePoint/Excel-ге ID, features, болжам, score, модель нұсқасы және уақытты сақтау.</li><li>Condition арқылы score шегіне сай хабарлама/Approval.</li><li>Retry, Scope try/catch, run history.</li></ol>'},
+   {h:'Есте сақта',html:'<p><b>Триггер → алу → дайындау → POST/Predict → Parse JSON → сақтау → әрекет → қате бақылау.</b></p>',type:'key'}]},
+  {n:22,title:'Power Automate-та Excel файлынан ETL автоматтандыру',lead:'Excel-ден деректі алу, тазалау/түрлендіру және SQL деректер қоймасына сақтау бір flow ішінде орындалады.',blocks:[
+   {h:'Кезеңдер',html:'<ol><li>Көз Excel кестесін, мақсатты SQL қоймасын және түрлендіру ережесін анықтау.</li><li>Триггер: файл жаңарғанда немесе күн сайын Recurrence.</li><li><b>Extract:</b> List rows present in a table; 256 жол шектеуін ескеріп pagination қосу.</li><li><b>Transform:</b> Filter array, Apply to each; бос жолды алып тастау, trim/toUpper, күнді formatDateTime, санды float/int, есептелетін өріс жасау.</li><li><b>Load:</b> SQL Insert row; бар кілтті Update, жоқ болса Insert (upsert).</li><li>Жол саны мен жиынтық соманы тексеру.</li><li>Email/Teams есеп, журнал, retry және catch.</li></ol>'},
+   {h:'Мысал',html:'<p>Күн сайын 23:00-де SalesTable оқылады; саны мен бағасы оң жолдар қалады; филиал атауы бірізденеді; amount = qty × price есептеледі; fact_sales кестесіне жазылады.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>ETL = Excel List rows → Filter/Apply to each → SQL Insert row → тексеру/есеп.</b></p>',type:'key'}]},
+  {n:25,title:'Power Automate + Power BI арқылы есепті автоматты жаңарту',lead:'Power Automate дерек дайын болған сәтте Power BI деректер жиынын жаңартып, дашбордты өзекті ұстайды.',blocks:[
+   {h:'Интеграция тәсілдері',html:'<ul><li><b>Refresh a dataset:</b> деректер жиынын жаңарту.</li><li><b>Add rows to a dataset:</b> streaming/push жиынына жол қосу.</li><li>Power BI data-driven alert іске қосылса, ағын әрекет етеді.</li><li>Есеп ішіндегі Power Automate батырмасы flow іске қосады.</li><li>Есепті PDF-ке экспорттап, email арқылы тарату.</li></ul>'},
+   {h:'Жаңарту реті',html:'<ol><li>Триггер: файл өзгерді, SQL жол қосылды немесе ETL аяқталды.</li><li>Қажет болса деректі дайындап, қоймаға жүктеу.</li><li>Condition: жүктеу сәтті және жол саны нөлден көп пе?</li><li>Refresh a dataset іске қосу.</li><li>Жаңарту күйін тексеру.</li><li>Teams/email арқылы хабарлау.</li><li>Қатеде retry және try/catch.</li></ol>'},
+   {h:'Артықшылықтары мен шектеуі',html:'<p>Дерек өзекті болады, қолмен жаңарту азаяды, шешім тез қабылданады, талдау нақты әрекетке жалғанады. Лицензия/коннектор шектеулері және жаңарту жиілігі ескерілуі керек.</p>'},
+   {h:'Есте сақта',html:'<p><b>Дерек дайын → тексеру → Refresh a dataset → күйін бақылау → хабарлау.</b></p>',type:'key'}]},
+  {n:27,title:'Power Automate арқылы бұлттық сақтау жүйесіне дерек жіберу',lead:'Модель: дерек көзі → триггер → өңдеу → бұлтқа сақтау → хабарлау және бақылау.',blocks:[
+   {h:'Кезеңдер',html:'<ol><li>Көз бен триггер: email тіркемесі, Forms, IoT, жаңа файл немесе Recurrence.</li><li>Get attachment/Get file content; Condition арқылы файл түрі, өлшемі, міндетті өрістерді тексеру.</li><li>Өңдеу: файл атауын стандарттау, CSV/JSON пішімдеу, бос мән/дубликат сүзу, күнді түзету, қажет болса дербес деректі маскалау.</li><li>Create file/Create blob арқылы OneDrive, SharePoint, Azure Blob/ADLS-ке күн бойынша қалтаға сақтау.</li><li>Метадерек журналын жүргізу, Teams/email хабарлама.</li><li>Retry, try/catch, run history; жарамсыз файл — карантин.</li></ol>'},
+   {h:'Мысал',html:'<p>Зертханадан email арқылы келген Excel тіркемесі CSV-ге айналып, /lab/yyyy/MM/dd/ қалтасына Azure Blob-та сақталады. Журналға жазылып, меңгерушіге хабарлама кетеді.</p>',type:'example'},
+   {h:'Есте сақта',html:'<p><b>Get file → Condition → Format/filter → Create blob/file → Log → Notify.</b></p>',type:'key'}]},
+  {n:29,title:'Агроөнеркәсіптегі IoT және Power Automate автоматтандыруы',lead:'IoT датчиктері топырақ ылғалы мен ауа температурасын өлшеп, нақты өлшемге сүйенген егіншілікке көмектеседі.',blocks:[
+   {h:'Қолданылуы және архитектура',html:'<p>Ақылды суару, микроклиматты бақылау, аяз/ыстық ескерту, өнімді болжау, ауруды анықтау, мал мен техниканы бақылау. Архитектура: датчик → шлюз (LoRaWAN/GSM) → IoT Hub/MQTT → өңдеу → Data Lake/бұлт → дашборд/суару клапаны.</p>'},
+   {h:'Power Automate ағыны',html:'<ol><li>Триггер: IoT ережесі, жаңа жол немесе Recurrence (мысалы, 15 минут).</li><li>Parse JSON арқылы sensor_id, учаске, soil_moisture, air_temp алу.</li><li>Тексеру: ылғал 0–100%, температура −40…+60 °C; қате болса техникке хабарлау.</li><li>Шарттар: ылғалдылық 30%-дан төмен — суару; температура +2 °C-тан төмен — аяз ескертуі; +35 °C-тан жоғары және ылғал төмен — ыстыққа қарсы шара.</li><li>HTTP арқылы суару клапанын басқару немесе фермерден Approval алу; SMS/Teams/email ескерту.</li><li>Өлшем мен шешімді SQL/Data Lake-ке сақтау, Power BI жаңарту.</li><li>Датчик 1 сағат дерек жібермесе, техникке дабыл.</li></ol>'},
+   {h:'Есте сақта',html:'<p><b>Датчик → IoT Hub → Parse JSON → тексеру → шекті шарт → суару/ескерту → сақтау → дашборд.</b></p>',type:'key'}]},
+  {n:30,title:'Big Data және автоматтандыру модельдерін тестілеу',lead:'Тестілеу процестің талапқа сай, дұрыс, жылдам және сенімді жұмыс істейтінін тексереді.',blocks:[
+   {h:'Негізгі кезеңдер',html:'<ol><li>Талап пен күтілетін нәтижені анықтау.</li><li>Қалыпты, шекаралық және қате тест деректерін дайындау.</li><li>Unit test: әр әрекетті бөлек тексеру.</li><li>Integration test: толық көзден мақсатқа дейінгі тізбек.</li><li>Data validation: жол саны, сома, кілт, бос мәндерді салыстыру.</li><li>Performance: орындалу уақыты мен көлемге төзімділік.</li><li>Reliability: желіні/дереккөзді әдейі істен шығару, retry және идемпотенттілікті тексеру.</li><li>ML сапасы: Accuracy, Precision, Recall, F1 немесе MAE/RMSE.</li><li>UAT және іске қосу.</li><li>Үздіксіз мониторинг.</li></ol>'},
+   {h:'Power Automate-та бағалау',html:'<ul><li><b>Дұрыстық:</b> Test (Manually), inputs/outputs, Flow checker, күтілетін және нақты нәтижені салыстыру.</li><li><b>Уақыт:</b> Run history, Analytics, utcNow() арқылы ұзақтықты өлшеу, әртүрлі көлемде сынау.</li><li><b>Сенімділік:</b> бір кірісті қайта орындағанда дубликат болмауы; retry, Scope try/catch, дабыл және сәтті іске қосылу үлесі.</li></ul>'},
+   {h:'Есте сақта',html:'<p><b>Дұрыс па? Жылдам ба? Сенімді ме?</b> Осы үш сұрақ тестілеудің өзегін құрайды.</p>',type:'key'}]}
+ ]}
+];
+
+const nav = document.getElementById('topicNav');
+const content = document.getElementById('content');
+const searchInput = document.getElementById('searchInput');
+const emptyState = document.getElementById('emptyState');
+let currentTopic = 1;
+let currentFilter = 'all';
+let query = '';
+let focusMode = false;
+const STORAGE_KEY = 'bigdata_exam_progress_v1';
+let completed = new Set();
+try { completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch(e) { completed = new Set(); }
+
+function totalQuestions(){ return topics.reduce((s,t)=>s+t.qs.length,0); }
+function updateProgress(){
+ const total=totalQuestions(), done=completed.size;
+ document.getElementById('doneCount').textContent=`${done} / ${total}`;
+ document.getElementById('leftCount').textContent=total-done;
+ document.getElementById('progressFill').style.width=`${done/total*100}%`;
+ topics.forEach(t=>{const el=document.querySelector(`[data-nav-topic="${t.id}"] .nav-count`);if(el)el.textContent=`${t.qs.filter(q=>completed.has(String(q.n))).length}/${t.qs.length}`;});
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify([...completed]));}catch(e){}
+}
+function renderNav(){
+ nav.innerHTML=topics.map(t=>`<button data-nav-topic="${t.id}" class="${currentTopic===t.id?'active':''}"><span class="num">${t.id}</span><span class="nav-title">${t.title}</span><span class="nav-count">${t.qs.filter(q=>completed.has(String(q.n))).length}/${t.qs.length}</span></button>`).join('');
+ nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{currentTopic=Number(b.dataset.navTopic);query='';searchInput.value='';currentFilter='all';document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));renderNav();renderContent();window.scrollTo({top:0,behavior:'smooth'});}));
+}
+function cardHTML(topic,q){
+ const done=completed.has(String(q.n));
+ const blocks=q.blocks.map(b=>`<section class="answer-box ${b.type||''} ${b.type==='key'||b.type==='example'?'':' '}"><h4>${b.h}</h4>${b.html}</section>`).join('');
+ return `<details class="q-card ${done?'done':''}" data-question="${q.n}" data-topic="${topic.id}" ${query?'open':''}>
+  <summary class="q-summary"><div class="q-number">${q.n}</div><div class="q-title-wrap"><div class="q-label">${topic.id}-тақырып · ${topic.title}</div><div class="q-title">${q.title}</div><div class="q-hint">${done?'Дайын деп белгіленген':'Жауапты ашу үшін бас'}</div></div><div class="q-toggle">⌄</div></summary>
+  <div class="q-content"><p class="answer-lead">${q.lead}</p><div class="answer-grid">${blocks}</div><div class="q-footer"><div class="remember"><strong>Қысқа қайталау:</strong> жауаптағы жасыл блоктағы түйінді дауыстап айтып көр.</div><button class="mark-btn" data-mark="${q.n}">${done?'✓ Дайын':'○ Дайын деп белгіле'}</button></div></div></details>`;
+}
+function renderContent(){
+ const matching=[];
+ topics.forEach(t=>t.qs.forEach(q=>{
+   const text=(t.title+' '+q.title+' '+q.lead+' '+q.blocks.map(b=>b.h+' '+b.html.replace(/<[^>]*>/g,' ')).join(' ')).toLowerCase();
+   const passQuery=!query||text.includes(query.toLowerCase());
+   const isDone=completed.has(String(q.n));
+   const passFilter=currentFilter==='all'||(currentFilter==='done'&&isDone)||(currentFilter==='todo'&&!isDone);
+   const passTopic=!!query||t.id===currentTopic;
+   if(passQuery&&passFilter&&passTopic) matching.push({t,q});
+ }));
+ if(query){
+  content.innerHTML=`<div class="topic-head"><div><div class="topic-kicker">Іздеу нәтижесі</div><h2>«${escapeHTML(query)}» бойынша</h2><p>${matching.length} сұрақ табылды. Нәтижелер барлық 8 тақырыптан ізделді.</p></div><div class="topic-pill">${matching.length} нәтиже</div></div><div class="question-list">${matching.map(x=>cardHTML(x.t,x.q)).join('')}</div>`;
+ }else{
+  const t=topics.find(x=>x.id===currentTopic);
+  content.innerHTML=`<div class="topic-head"><div><div class="topic-kicker">ТАҚЫРЫП ${String(t.id).padStart(2,'0')}</div><h2>${t.title}</h2><p>${t.desc}</p></div><div class="topic-pill">${t.qs.length} сұрақ</div></div><div class="question-list">${matching.map(x=>cardHTML(x.t,x.q)).join('')}</div>`;
+ }
+ emptyState.style.display=matching.length?'none':'block';
+ content.querySelectorAll('[data-mark]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const n=String(btn.dataset.mark);completed.has(n)?completed.delete(n):completed.add(n);renderNav();updateProgress();renderContent();}));
+ content.querySelectorAll('details.q-card').forEach(d=>d.addEventListener('toggle',()=>{const hint=d.querySelector('.q-hint');if(hint&&!completed.has(d.dataset.question))hint.textContent=d.open?'Жауап ашық':'Жауапты ашу үшін бас';}));
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+searchInput.addEventListener('input',()=>{query=searchInput.value.trim();renderContent();});
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{currentFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderContent();}));
+document.getElementById('focusBtn').addEventListener('click',()=>{focusMode=!focusMode;document.body.classList.toggle('focus-mode',focusMode);document.getElementById('focusBtn').textContent=focusMode?'Жауапты көрсету':'Өзіңді тексеру';});
+document.getElementById('printBtn').addEventListener('click',()=>{document.querySelectorAll('details.q-card').forEach(d=>d.open=true);window.print();});
+document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('Барлық дайындық белгілерін өшірейін бе?')){completed.clear();renderNav();updateProgress();renderContent();}});
+renderNav();updateProgress();renderContent();
+</script>
+</body>
+</html>
